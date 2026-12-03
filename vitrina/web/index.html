@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-витрина — демо</title>
+<style>
+  /* colors taken from bcc.kz stylesheet; swap for the official brand book if needed */
+  :root {
+    --brand: #00AB75; --brand-soft: #D2EEE5; --bg: #F4F5FA; --text: #3A3A3B;
+    --muted: #61656C; --line: #E7E7EB; --card: #fff;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: #1f2328; color: var(--text); min-height: 100vh;
+         display: flex; gap: 40px; align-items: center; justify-content: center; padding: 24px; }
+
+  /* jury panel */
+  .panel { color: #fff; width: 280px; }
+  .panel h1 { font-size: 22px; margin-bottom: 6px; }
+  .panel p { color: #aab; font-size: 14px; margin-bottom: 16px; line-height: 1.4; }
+  .panel button { display: block; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 12px;
+                  border-radius: 10px; border: 1px solid #3a3f46; background: #2a2f36; color: #fff;
+                  font-size: 14px; cursor: pointer; }
+  .panel button.on { border-color: var(--brand); background: #12352a; }
+  .panel small { color: #889; display: block; margin-top: 2px; }
+  .panel label { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 16px; cursor: pointer; }
+
+  /* phone */
+  .phone { width: 375px; height: 760px; background: var(--bg); border-radius: 44px; overflow: hidden;
+           border: 10px solid #000; display: flex; flex-direction: column; }
+  .status { height: 34px; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 24px; font-size: 13px; font-weight: 600; background: var(--card); }
+  .scroll { flex: 1; overflow-y: auto; padding: 0 16px 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
+  header .hi { font-size: 18px; font-weight: 700; }
+  header .logo { color: var(--brand); font-weight: 800; font-size: 18px; }
+
+  .balance { background: var(--brand); color: #fff; border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+  .balance small { opacity: .85; font-size: 13px; }
+  .balance div { font-size: 28px; font-weight: 700; margin-top: 4px; }
+
+  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+  .actions div { background: var(--card); border-radius: 14px; padding: 10px 4px; text-align: center; font-size: 11px; color: var(--muted); }
+  .actions span { display: block; font-size: 22px; margin-bottom: 4px; }
+
+  h2 { font-size: 16px; margin: 4px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .ai { font-size: 10px; background: var(--brand-soft); color: var(--brand); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+
+  .offer { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px;
+           border-left: 4px solid var(--brand); animation: pop .35s ease; }
+  .offer .t { font-size: 14px; line-height: 1.4; }
+  .offer .row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .offer button { background: var(--brand); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .offer .x { background: none; color: var(--muted); padding: 8px 4px; }
+  .why { font-size: 11px; color: var(--muted); margin-top: 8px; background: var(--bg); padding: 6px 8px; border-radius: 8px; }
+  .why[hidden] { display: none; }
+  .empty { font-size: 13px; color: var(--muted); background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+
+  .tx { background: var(--card); border-radius: 16px; padding: 4px 14px; }
+  .tx div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .tx div:last-child { border-bottom: 0; }
+  .tx small { display: block; color: var(--muted); font-size: 12px; }
+  .tx b { white-space: nowrap; }
+
+  nav { height: 64px; background: var(--card); display: flex; justify-content: space-around; align-items: center;
+        border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+  nav div { text-align: center; } nav span { display: block; font-size: 20px; }
+  nav .on { color: var(--brand); }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>AI-витрина</h1>
+  <p>AI сам находит момент по транзакциям и ведёт клиента в сервисы BCC. Данные синтетические.</p>
+  <div id="clients"></div>
+  <label><input type="checkbox" id="why" checked> Показывать «почему» (для жюри)</label>
+</div>
+
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="scroll">
+    <header><div class="hi" id="hi">Привет</div><div class="logo">bcc.kz</div></header>
+    <div class="balance"><small>Карта •• 4821</small><div id="bal">—</div></div>
+    <div class="actions">
+      <div><span>↔️</span>Переводы</div><div><span>🧾</span>Платежи</div>
+      <div><span>✈️</span>Travel</div><div><span>🛍️</span>Mall</div>
+    </div>
+    <h2>Для вас <span class="ai">AI</span></h2>
+    <div id="offers"></div>
+    <h2>Последние операции</h2>
+    <div class="tx" id="tx"></div>
+  </div>
+  <nav><div class="on"><span>🏠</span>Главная</div><div><span>💳</span>Карты</div><div><span>📊</span>Аналитика</div><div><span>💬</span>Чат</div></nav>
+</div>
+
+<script>
+const ICON = { travel: "✈️", entertainment: "🎬", auto_insurance: "🚗", mall: "🛍️" };
+const CTA = {
+  ru: { travel: "Оформить", entertainment: "Билеты", auto_insurance: "Оформить", mall: "В Mall", hide: "Скрыть" },
+  kk: { travel: "Рәсімдеу", entertainment: "Билеттер", auto_insurance: "Рәсімдеу", mall: "Mall-ға", hide: "Жасыру" },
+};
+const HI = { ru: "Привет", kk: "Сәлем" };
+const EMPTY = { ru: "Пока нечего предложить — и это нормально: мы не спамим.", kk: "Әзірге ұсыныс жоқ — біз спам жібермейміз." };
+const money = n => n.toLocaleString("ru-RU") + " ₸";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let clients = [];
+const $ = id => document.getElementById(id);
+
+async function show(c) {
+  document.querySelectorAll(".panel button").forEach(b => b.classList.toggle("on", b.dataset.id === c.id));
+  $("hi").textContent = `${HI[c.lang] || HI.ru}, ${c.name}`;
+  $("bal").textContent = money(350000 + c.txns.length * 12345); // fake balance for the mockup
+  $("tx").innerHTML = [...c.txns].reverse().map(t =>
+    `<div><span>${esc(t.merchant)}<small>${esc(t.date)}${t.city ? " · " + esc(t.city) : ""}</small></span><b>−${money(t.amount)}</b></div>`).join("");
+
+  $("offers").innerHTML = '<div class="empty">…</div>';
+  const res = await fetch(`/clients/${c.id}/offers`).then(r => r.json());
+  const cta = CTA[c.lang] || CTA.ru;
+  $("offers").innerHTML = res.offers.length ? res.offers.map(o => `
+    <div class="offer">
+      <div class="t">${ICON[o.service] || "✨"} ${esc(o.text)}</div>
+      <div class="why" ${$("why").checked ? "" : "hidden"}>Почему: покупка «${esc(o.trigger)}» не через BCC → сервис ${esc(o.service)}</div>
+      <div class="row"><button>${cta[o.service]}</button><button class="x" onclick="this.closest('.offer').remove()">${cta.hide}</button></div>
+    </div>`).join("") : `<div class="empty">${EMPTY[c.lang] || EMPTY.ru}</div>`;
+}
+
+$("why").onchange = e => document.querySelectorAll(".why").forEach(w => w.hidden = !e.target.checked);
+
+fetch("/clients").then(r => r.json()).then(list => {
+  clients = list;
+  $("clients").innerHTML = list.map(c =>
+    `<button data-id="${esc(c.id)}">${esc(c.name)} <small>${c.lang === "kk" ? "қазақша" : "русский"} · ${c.txns.length} операций</small></button>`).join("");
+  document.querySelectorAll(".panel button").forEach(b => b.onclick = () => show(clients.find(c => c.id === b.dataset.id)));
+  show(list[0]);
+});
+</script>
+</body>
+</html>
