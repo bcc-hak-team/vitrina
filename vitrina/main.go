@@ -2,59 +2,253 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
+	"io"
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 )
 
-func loadClients(path string) (map[string]Client, []Client, error) {
-	f, err := os.ReadFile(path)
-	if err != nil {
-		return nil, nil, err
-	}
-	var list []Client
-	if err := json.Unmarshal(f, &list); err != nil {
-		return nil, nil, err
-	}
-	byID := map[string]Client{}
-	for _, c := range list {
-		byID[c.ID] = c
-	}
-	return byID, list, nil
-}
-
-func writeJSON(w http.ResponseWriter, v any) {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Allow-Origin", "*") // demo frontend runs on another port
-	json.NewEncoder(w).Encode(v)
+type app struct {
+	list    []Client
+	byID    map[string]Client
+	store   *Store
+	gen     genFunc // nil = no model
+	model   string
+	webRoot string
 }
 
 func main() {
-	byID, list, err := loadClients("clients.json")
+	list, byID, err := loadClients("clients.json")
 	if err != nil {
 		log.Fatal(err)
 	}
+	a := &app{list: list, byID: byID, store: NewStore(), model: "off", webRoot: "web"}
+	if m := os.Getenv("OLLAMA_MODEL"); m != "" {
+		url := os.Getenv("OLLAMA_URL")
+		if url == "" {
+			url = "http://localhost:11434"
+		}
+		a.gen, a.model = ollamaGen(url, m), "ollama:"+m
+	}
+	log.Printf("vitrina on :8080, demo date %s, model %s", DemoDate, a.model)
+	log.Fatal(http.ListenAndServe(":8080", a.routes()))
+}
 
+func (a *app) routes() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /clients", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, list)
+	mux.HandleFunc("GET /api/clients", a.clients)
+	mux.HandleFunc("GET /api/clients/{id}/home", a.home)
+	mux.HandleFunc("POST /api/clients/{id}/offers/{offer}/open", a.open)
+	mux.HandleFunc("POST /api/clients/{id}/offers/{offer}/complete", a.complete)
+	mux.HandleFunc("POST /api/clients/{id}/hide/{service}", a.hide)
+	mux.HandleFunc("POST /api/clients/{id}/unhide/{service}", a.unhide)
+	mux.HandleFunc("POST /api/parse-trip", a.parseTrip)
+	mux.HandleFunc("POST /api/reset", a.reset)
+	mux.Handle("GET /", http.FileServer(http.Dir(a.webRoot)))
+	return mux
+}
+
+func writeJSON(w http.ResponseWriter, code int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(v)
+}
+
+func fail(w http.ResponseWriter, code int, msg string) {
+	writeJSON(w, code, map[string]string{"error": msg})
+}
+
+// readBody decodes an optional small JSON body.
+func readBody(w http.ResponseWriter, r *http.Request, v any) error {
+	r.Body = http.MaxBytesReader(w, r.Body, 4096)
+	err := json.NewDecoder(r.Body).Decode(v)
+	if errors.Is(err, io.EOF) { // no body is fine
+		return nil
+	}
+	return err
+}
+
+func (a *app) client(w http.ResponseWriter, r *http.Request) (Client, bool) {
+	c, ok := a.byID[r.PathValue("id")]
+	if !ok {
+		fail(w, http.StatusNotFound, "клиент не найден")
+	}
+	return c, ok
+}
+
+func (a *app) clients(w http.ResponseWriter, r *http.Request) {
+	type brief struct {
+		ID, Name, Lang, Note string
+	}
+	out := []brief{}
+	for _, c := range a.list {
+		out = append(out, brief{c.ID, c.Name, c.Lang, c.Note})
+	}
+	writeJSON(w, 200, map[string]any{"demo_date": DemoDate, "window_days": windowDays, "model": a.model, "clients": out, "countries": countries})
+}
+
+func (a *app) home(w http.ResponseWriter, r *http.Request) {
+	c, ok := a.client(w, r)
+	if !ok {
+		return
+	}
+	lang := r.URL.Query().Get("lang")
+	if lang != "ru" && lang != "kk" {
+		lang = c.Lang
+	}
+	sid := sessionID(w, r)
+	var d Decision
+	var events map[string]int
+	var drafts []*Draft
+	a.store.With(sid, c, func(sess *session, st *clientState) {
+		d = Decide(c, demoToday(), st.hidden, st.doneSet())
+		sess.events["shown"] += len(d.Offers)
+		events = copyMap(sess.events)
+		for _, dr := range st.done {
+			drafts = append(drafts, dr)
+		}
 	})
-	mux.HandleFunc("GET /clients/{id}/offers", func(w http.ResponseWriter, r *http.Request) {
-		c, ok := byID[r.PathValue("id")]
-		if !ok {
-			http.Error(w, "client not found", http.StatusNotFound)
+	cards := []Card{}
+	for _, o := range d.Offers {
+		cards = append(cards, render(lang, o))
+	}
+	txns := d.Ex.Valid
+	if len(txns) > 8 {
+		txns = txns[:8]
+	}
+	writeJSON(w, 200, map[string]any{
+		"client": map[string]any{"id": c.ID, "name": c.Name, "lang": c.Lang, "card": c.Card, "products": c.Products},
+		"lang":   lang, "txns": txns, "offers": cards, "drafts": drafts,
+		"debug": map[string]any{
+			"demo_date": DemoDate, "window_days": windowDays, "model": a.model,
+			"signals": d.Ex.Signals, "excluded": d.Ex.Excluded, "rejected": d.Rejected, "events": events,
+		},
+	})
+}
+
+// current returns the offer if it is on the client's screen right now.
+func current(c Client, st *clientState, offerID string) (Offer, bool) {
+	for _, o := range Decide(c, demoToday(), st.hidden, st.doneSet()).Offers {
+		if o.ID == offerID {
+			return o, true
+		}
+	}
+	return Offer{}, false
+}
+
+func (a *app) open(w http.ResponseWriter, r *http.Request) {
+	c, ok := a.client(w, r)
+	if !ok {
+		return
+	}
+	found := false
+	a.store.With(sessionID(w, r), c, func(sess *session, st *clientState) {
+		if _, found = current(c, st, r.PathValue("offer")); found {
+			sess.events["opened"]++
+		}
+	})
+	if !found {
+		fail(w, http.StatusConflict, "предложение уже недоступно")
+		return
+	}
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+func (a *app) complete(w http.ResponseWriter, r *http.Request) {
+	c, ok := a.client(w, r)
+	if !ok {
+		return
+	}
+	offerID := r.PathValue("offer")
+	var trip Trip
+	if err := readBody(w, r, &trip); err != nil {
+		fail(w, http.StatusBadRequest, "некорректный запрос")
+		return
+	}
+	var draft *Draft
+	repeat, code, msg := false, 0, ""
+	a.store.With(sessionID(w, r), c, func(sess *session, st *clientState) {
+		if dr := st.done[offerID]; dr != nil { // repeated confirm: same draft, nothing new
+			draft, repeat = dr, true
+			sess.events["repeat_confirm"]++
 			return
 		}
-		offers := Offers(c)
-		for i := range offers {
-			offers[i].Text = Text(c.Lang, offers[i])
+		o, found := current(c, st, offerID)
+		if !found {
+			code, msg = http.StatusConflict, "предложение уже недоступно"
+			return
 		}
-		writeJSON(w, map[string]any{"client": c.Name, "offers": offers})
+		dr := &Draft{OfferID: o.ID, Service: o.Service, Date: DemoDate}
+		if o.Service == SvcInsurance {
+			if err := validTrip(trip, demoToday()); err != nil {
+				code, msg = http.StatusBadRequest, err.Error()
+				return
+			}
+			dr.Trip = &trip
+		}
+		sess.drafts++
+		dr.ID = "D-" + strconv.Itoa(1000+sess.drafts)
+		st.done[o.ID] = dr
+		sess.events["completed"]++
+		draft = dr
 	})
+	if code != 0 {
+		fail(w, code, msg)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"draft": draft, "repeat": repeat})
+}
 
-	mux.Handle("GET /", http.FileServer(http.Dir("web")))
+func (a *app) hide(w http.ResponseWriter, r *http.Request) { a.setHidden(w, r, true) }
 
-	addr := ":8080"
-	log.Println("vitrina on", addr)
-	log.Fatal(http.ListenAndServe(addr, mux))
+func (a *app) unhide(w http.ResponseWriter, r *http.Request) { a.setHidden(w, r, false) }
+
+func (a *app) setHidden(w http.ResponseWriter, r *http.Request, hide bool) {
+	c, ok := a.client(w, r)
+	if !ok {
+		return
+	}
+	svc := r.PathValue("service")
+	if !services[svc] {
+		fail(w, http.StatusBadRequest, "неизвестный сервис")
+		return
+	}
+	var body struct {
+		Reason string `json:"reason"`
+	}
+	if err := readBody(w, r, &body); err != nil {
+		fail(w, http.StatusBadRequest, "некорректный запрос")
+		return
+	}
+	a.store.With(sessionID(w, r), c, func(sess *session, st *clientState) {
+		if hide {
+			st.hidden[svc] = true
+			sess.events["hidden"]++
+			if body.Reason == "has_policy" {
+				sess.events["has_policy"]++
+			}
+		} else if st.hidden[svc] {
+			delete(st.hidden, svc)
+			sess.events["unhidden"]++
+		}
+	})
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+func (a *app) parseTrip(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Text string `json:"text"`
+	}
+	if err := readBody(w, r, &body); err != nil || body.Text == "" {
+		fail(w, http.StatusBadRequest, "пустой текст")
+		return
+	}
+	writeJSON(w, 200, ParseTrip(r.Context(), a.gen, body.Text, demoToday()))
+}
+
+func (a *app) reset(w http.ResponseWriter, r *http.Request) {
+	a.store.Reset(sessionID(w, r))
+	writeJSON(w, 200, map[string]bool{"ok": true})
 }
