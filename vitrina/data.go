@@ -30,14 +30,15 @@ type Txn struct {
 }
 
 type Client struct {
-	ID         string   `json:"id"`
-	Name       string   `json:"name"`
-	Lang       string   `json:"lang"`
-	Card       string   `json:"card"`
-	Products   []string `json:"products"`
-	SeedHidden []string `json:"seed_hidden,omitempty"`
-	Note       string   `json:"note"`
-	Txns       []Txn    `json:"txns"`
+	ID         string       `json:"id"`
+	Name       string       `json:"name"`
+	Lang       string       `json:"lang"`
+	Card       string       `json:"card"`
+	Products   []string     `json:"products"`
+	SeedHidden []string     `json:"seed_hidden,omitempty"`
+	Note       string       `json:"note"`
+	Year       *YearProfile `json:"year,omitempty"` // synthetic history for the recap only
+	Txns       []Txn        `json:"txns"`
 }
 
 func (c Client) has(product string) bool {

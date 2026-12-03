@@ -29,6 +29,20 @@ const T = {
     res_tc: "Карта не выпущена. Чтобы открыть её по-настоящему: Новый счёт или продукт → Открыть карту → #TravelCard.",
     done: "Готово", repeat: "Эта заявка уже была сохранена — новая не создана.",
     err_form: "Проверьте поля: ", net: "Сеть недоступна, попробуйте ещё раз.",
+    tag_tc: "Карты", tag_ins: "Страхование",
+    bal_sub: "Доступно на всех счетах", recap_bubble: "Итоги 2026", st_cashback: "Кешбэк", st_deposit: "Депозиты",
+    nav_pay: "Платежи", nav_profile: "Профиль",
+    r_title: "Ваш 2026 с BCC", r1_k: "Ваш год в цифрах", r1_ops: "операций по карте", r1_spend: "на сумму",
+    r2_k: "Больше всего вы тратили на", r2_of: "всех трат",
+    r3_k: "Любимое место", r3_visits: "{n} раз за год",
+    r4_k: "Путешествия", r4_flights: "перелётов", r4_bcc: "{n} покупок в поездках — через приложение BCC 💚", r4_taxi: "И ещё {n} поездок на такси",
+    r5_k: "Кешбэк за поездки", r5_missed: "С #TravelCard за эти поездки вернулось бы", r5_earned: "По условиям #TravelCard за поездки это",
+    r5_note: "Оценка снизу: 4% от билетов, отелей и такси вне приложения BCC, не больше 50 000 ₸ в месяц.",
+    r5_note_earned: " Если оплачивали картой #TravelCard.",
+    r6_k: "В 2027 году", r6_offer: "Подсказка к вашим следующим планам:", r6_none: "Спасибо, что были с нами. Подсказка появится, только когда она к месту.",
+    r_share: "Поделиться", r_copied: "Скопировано — без сумм и мест", r_share_head: "Мой 2026 с BCC 💚", r_cities: "городов",
+    cat_taxi: "Такси", cat_travel: "Путешествия", cat_groceries: "Продукты", cat_cafe: "Кафе и рестораны", cat_fuel: "Топливо",
+    cat_utilities: "Коммуналка", cat_fun: "Кино и развлечения", cat_shopping: "Маркетплейсы", cat_other: "Другое",
     k_airline: "авиабилет", k_hotel: "отель", k_taxi: "такси", k_car_rental: "аренда авто", k_tour: "тур",
   },
   kk: {
@@ -60,6 +74,20 @@ const T = {
     res_tc: "Карта шығарылмады. Шынымен ашу үшін: Жаңа шот немесе өнім → Карта ашу → #TravelCard.",
     done: "Дайын", repeat: "Бұл өтінім бұрын сақталған — жаңасы жасалмады.",
     err_form: "Өрістерді тексеріңіз: ", net: "Желі қолжетімсіз, қайталап көріңіз.",
+    tag_tc: "Карталар", tag_ins: "Сақтандыру",
+    bal_sub: "Барлық шоттарда қолжетімді", recap_bubble: "2026 қорытындысы", st_cashback: "Кешбэк", st_deposit: "Депозиттер",
+    nav_pay: "Төлемдер", nav_profile: "Профиль",
+    r_title: "Сіздің 2026 жылыңыз BCC-мен", r1_k: "Жылыңыз сандармен", r1_ops: "карта бойынша операция", r1_spend: "жалпы сомасы",
+    r2_k: "Ең көп жұмсағаныңыз", r2_of: "барлық шығынның",
+    r3_k: "Сүйікті орын", r3_visits: "жылына {n} рет",
+    r4_k: "Саяхаттар", r4_flights: "ұшу", r4_bcc: "Сапардағы {n} сатып алу — BCC қосымшасы арқылы 💚", r4_taxi: "Тағы {n} рет такси",
+    r5_k: "Сапарлар үшін кешбэк", r5_missed: "#TravelCard-пен осы сапарлардан қайтатын еді", r5_earned: "#TravelCard шарттары бойынша сапарларға бұл",
+    r5_note: "Төменгі баға: BCC қосымшасынан тыс билет, қонақүй және такси сомасының 4%, айына 50 000 ₸-ден аспайды.",
+    r5_note_earned: " Егер #TravelCard картасымен төлесеңіз.",
+    r6_k: "2027 жылы", r6_offer: "Келесі жоспарларыңызға кеңес:", r6_none: "Бізбен болғаныңызға рахмет. Кеңес орынды болғанда ғана шығады.",
+    r_share: "Бөлісу", r_copied: "Көшірілді — сомасыз және орынсыз", r_share_head: "Менің 2026 жылым BCC-мен 💚", r_cities: "қала",
+    cat_taxi: "Такси", cat_travel: "Саяхат", cat_groceries: "Азық-түлік", cat_cafe: "Кафе мен мейрамхана", cat_fuel: "Жанармай",
+    cat_utilities: "Коммуналдық", cat_fun: "Кино мен ойын-сауық", cat_shopping: "Маркетплейстер", cat_other: "Басқа",
     k_airline: "әуе билеті", k_hotel: "қонақүй", k_taxi: "такси", k_car_rental: "көлік жалдау", k_tour: "тур",
   },
 };
@@ -107,9 +135,11 @@ function renderHome() {
   const h = st.home;
   $("card").textContent = `${t("card")} ${h.client.card}`;
   $("bal").textContent = money(412300); // shortcut: fixed demo balance, no account API
+  $("avatar").textContent = h.client.name?.[0] || "B";
   $("offers").innerHTML = h.offers.length ? h.offers.map((o, i) => `
     <article class="offer">
-      <h3>${o.service === "travelcard" ? "💳" : "✈️"} ${esc(o.title)}</h3>
+      <div class="offer-head"><span class="offer-ico${o.service === "travelcard" ? " tc" : ""}" aria-hidden="true">${o.service === "travelcard" ? "💳" : "🛡️"}</span>
+        <div><h3>${esc(o.title)}</h3><span class="tag">BCC · ${t(o.service === "travelcard" ? "tag_tc" : "tag_ins")}</span></div></div>
       <p>${esc(o.text)}</p>
       <details${$("jury").checked ? " open" : ""}><summary>${t("why")}</summary><ul>${o.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>
       <div class="row">
@@ -123,9 +153,20 @@ function renderHome() {
   $("drafts").innerHTML = h.drafts?.length ? `<h2>${t("drafts")}</h2>` + h.drafts.map(d =>
     `<div class="draft"><b>${esc(d.id)}</b> · ${d.service === "travelcard" ? "#TravelCard" : esc(T[st.lang].f_country) + ": " + esc(countryName(d.trip?.country))} — ${d.service === "travelcard" ? esc(t("res_tc")) : esc(t("res_ins"))}</div>`).join("") : "";
 
-  $("tx").innerHTML = h.txns.map(x =>
-    `<div><span>${esc(x.merchant)}<small>${esc(x.date)}${x.city ? " · " + esc(x.city) : ""}</small></span><b>−${money(x.amount)}</b></div>`).join("");
+  let day = "";
+  $("tx").innerHTML = h.txns.map(x => {
+    const head = x.date !== day ? `<div class="day">${esc(fmtDay(day = x.date))}</div>` : "";
+    return head + `<div class="op"><i class="cat" aria-hidden="true">${txIcon(x.mcc)}</i><span>${esc(x.merchant)}<small>${x.city ? esc(x.city) : "Online"}</small></span><b>−${money(x.amount)}</b></div>`;
+  }).join("");
   renderDebug();
+}
+
+const fmtDay = d => new Date(d + "T00:00:00").toLocaleDateString(st.lang === "kk" ? "kk-KZ" : "ru-RU", { day: "numeric", month: "long" });
+// icon only; categories for money logic live in Go
+function txIcon(mcc) {
+  if (mcc === 4511 || mcc >= 3000 && mcc <= 3302) return "✈️";
+  if (mcc === 7011 || mcc >= 3501 && mcc <= 3999) return "🏨";
+  return { 4121: "🚕", 5411: "🛒", 5812: "☕", 5814: "☕", 5541: "⛽", 5542: "⛽", 4900: "💡", 5964: "📦", 7832: "🎬" }[mcc] || "💳";
 }
 
 function countryName(code) {
@@ -279,6 +320,108 @@ async function complete(o, trip, btn) {
   $("sheetBody").querySelector("[data-close]").focus();
 }
 
+// ---------- recap stories ----------
+// Numbers come from /recap (Go code). Captions are templates, no model involved.
+const CAT_EMOJI = { taxi: "🚕", travel: "✈️", groceries: "🛒", cafe: "☕", fuel: "⛽", utilities: "💡", fun: "🎬", shopping: "📦", other: "💳" };
+const DUR = 5000;
+const story = $("story");
+const rs = { slides: [], i: 0, timer: 0, left: DUR, since: 0, data: null, held: false };
+const fill = (k, n) => t(k).replace("{n}", n);
+const noMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function shareText(r) {
+  const top = r.cats[0];
+  return [t("r_share_head"),
+    top && `${CAT_EMOJI[top.key]} ${t("cat_" + top.key)} — ${top.pct}%`,
+    r.flights && `🛫 ${r.flights} ${t("r4_flights")}`,
+    r.cities.length && `🏙️ ${r.cities.length} ${t("r_cities")}`,
+    "#BCC2026"].filter(Boolean).join("\n");
+}
+
+function buildSlides(r) {
+  const out = [];
+  out.push(`<div class="kicker">${t("r1_k")}</div><div class="big">${r.ops}</div><p>${t("r1_ops")}</p>
+    <div class="mid">${money(r.spend)}</div><p>${t("r1_spend")}</p>`);
+  const top = r.cats[0];
+  if (top) out.push(`<div class="kicker">${t("r2_k")}</div><div class="emoji">${CAT_EMOJI[top.key]}</div>
+    <div class="mid">${esc(t("cat_" + top.key))}</div><p><b>${top.pct}%</b> ${t("r2_of")}</p>
+    <div class="cbars">${r.cats.slice(0, 3).map(c => `<div><span>${CAT_EMOJI[c.key]} ${esc(t("cat_" + c.key))}<b>${c.pct}%</b></span><u><i style="width:${c.pct}%"></i></u></div>`).join("")}</div>`);
+  if (r.fav) out.push(`<div class="kicker">${t("r3_k")}</div><div class="emoji">📍</div><div class="mid">${esc(r.fav)}</div><p>${fill("r3_visits", r.fav_visits)}</p>`);
+  if (r.flights) out.push(`<div class="kicker">${t("r4_k")}</div><div class="big">${r.flights}</div><p>${t("r4_flights")}</p>
+    ${r.cities.length ? `<div class="chips">${r.cities.map(c => `<span>${esc(c)}</span>`).join("")}</div>` : ""}
+    ${r.via_bcc ? `<p>${fill("r4_bcc", r.via_bcc)}</p>` : ""}${r.taxi_rides ? `<p class="note">${fill("r4_taxi", r.taxi_rides)}</p>` : ""}`);
+  if (r.hook) out.push(`<div class="kicker">${t("r5_k")}</div><div class="emoji">💳</div><p>${t(r.hook === "earned" ? "r5_earned" : "r5_missed")}</p>
+    <div class="big">≈ ${money(r.hook_amount)}</div><p class="note">${t("r5_note")}${r.hook === "earned" ? t("r5_note_earned") : ""}</p>`);
+  const o = st.home?.offers[0];
+  out.push(`<div class="kicker">${t("r6_k")}</div>
+    ${o ? `<p>${t("r6_offer")}</p><div class="mid">${esc(o.title)}</div><button type="button" class="btn" id="recapCta">${esc(o.cta)}</button>`
+        : `<div class="emoji">🌿</div><p>${t("r6_none")}</p>`}
+    <div class="share-card" id="shareCard">${esc(shareText(r))}</div>
+    <button type="button" class="btn light" id="recapShare">${t("r_share")}</button>`);
+  return out;
+}
+
+function showSlide(i) {
+  clearTimeout(rs.timer);
+  rs.i = Math.max(0, Math.min(i, rs.slides.length - 1));
+  story.className = "story s" + (rs.i % 6);
+  $("bars").innerHTML = rs.slides.map((_, k) => `<span class="${k < rs.i ? "done" : k === rs.i ? "cur" : ""}"><i></i></span>`).join("");
+  $("slide").innerHTML = rs.slides[rs.i];
+  $("slide").style.animation = "none"; void $("slide").offsetWidth; $("slide").style.animation = "";
+  const cta = $("recapCta");
+  if (cta) cta.onclick = () => { const o = st.home.offers[0]; closeRecap(); openOffer(o); };
+  const sh = $("recapShare");
+  if (sh) sh.onclick = async () => {
+    const text = shareText(rs.data);
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast(t("r_copied")); } }
+    catch { /* user cancelled share */ }
+  };
+  rs.left = DUR;
+  if (rs.i === rs.slides.length - 1 || noMotion()) { $("bars").querySelector(".cur").classList.add("done"); return; }
+  run();
+}
+
+function run() { rs.since = Date.now(); rs.timer = setTimeout(() => showSlide(rs.i + 1), rs.left); story.classList.remove("paused"); }
+function pause() {
+  if (story.classList.contains("paused") || rs.i === rs.slides.length - 1) return;
+  clearTimeout(rs.timer); rs.left -= Date.now() - rs.since; story.classList.add("paused");
+}
+function resume() { if (story.classList.contains("paused")) run(); }
+
+async function openRecap() {
+  let r;
+  try { r = await api("GET", `/api/clients/${st.client.id}/recap`); } catch { toast(t("net")); return; }
+  rs.data = r; rs.slides = buildSlides(r);
+  $("storyTitle").textContent = t("r_title");
+  story.hidden = false;
+  $("storyClose").focus();
+  showSlide(0);
+}
+
+function closeRecap() {
+  clearTimeout(rs.timer);
+  story.hidden = true;
+  $("recapBtn").focus();
+}
+
+$("recapBtn").onclick = openRecap;
+$("storyClose").onclick = closeRecap;
+// hold to pause; a long press must not also flip the slide
+let downAt = 0;
+for (const [id, step] of [["storyPrev", -1], ["storyNext", 1]]) {
+  const b = $(id);
+  b.onpointerdown = () => { downAt = Date.now(); pause(); };
+  b.onpointerup = b.onpointerleave = () => resume();
+  b.onclick = () => { if (Date.now() - downAt < 350 || !downAt) showSlide(rs.i + step); downAt = 0; };
+}
+document.addEventListener("keydown", e => {
+  if (story.hidden) return;
+  if (e.key === "Escape") closeRecap();
+  else if (e.key === "ArrowRight") showSlide(rs.i + 1);
+  else if (e.key === "ArrowLeft") showSlide(rs.i - 1);
+  else if (e.key === " " && e.target === document.body) { e.preventDefault(); story.classList.contains("paused") ? resume() : pause(); }
+});
+
 // ---------- jury panel ----------
 const SVC = { travel_insurance: "Страховка туриста", travelcard: "#TravelCard", auto_insurance: "Автострахование", entertainment: "Развлечения", mall: "BCC Mall" };
 
@@ -312,6 +455,7 @@ function renderDebug() {
 function selectClient(c) {
   st.client = c;
   st.lang = c.lang;
+  if (!story.hidden) closeRecap();
   if (matchMedia("(max-width: 760px)").matches) scrollTo(0, 0); // panel is below the phone on mobile
   document.querySelectorAll("#clients button").forEach(b => b.setAttribute("aria-current", b.dataset.id === c.id));
   load();

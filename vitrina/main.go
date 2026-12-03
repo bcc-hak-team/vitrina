@@ -40,6 +40,7 @@ func (a *app) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/clients", a.clients)
 	mux.HandleFunc("GET /api/clients/{id}/home", a.home)
+	mux.HandleFunc("GET /api/clients/{id}/recap", a.recap)
 	mux.HandleFunc("POST /api/clients/{id}/offers/{offer}/open", a.open)
 	mux.HandleFunc("POST /api/clients/{id}/offers/{offer}/complete", a.complete)
 	mux.HandleFunc("POST /api/clients/{id}/hide/{service}", a.hide)
@@ -129,6 +130,12 @@ func (a *app) home(w http.ResponseWriter, r *http.Request) {
 			"signals": d.Ex.Signals, "excluded": d.Ex.Excluded, "rejected": d.Rejected, "events": events,
 		},
 	})
+}
+
+func (a *app) recap(w http.ResponseWriter, r *http.Request) {
+	if c, ok := a.client(w, r); ok {
+		writeJSON(w, 200, buildRecap(c, demoToday()))
+	}
 }
 
 // current returns the offer if it is on the client's screen right now.

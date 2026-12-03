@@ -152,3 +152,13 @@ func TestAPIConcurrentConfirm(t *testing.T) {
 		}
 	}
 }
+
+func TestAPIRecap(t *testing.T) {
+	b := newBrowser(t, newServer(t))
+	if code, out := b.do("GET", "/api/clients/c2/recap", ""); code != 200 || out["hook"] != "missed" {
+		t.Fatalf("recap c2: %d %v", code, out)
+	}
+	if code, _ := b.do("GET", "/api/clients/nope/recap", ""); code != 404 {
+		t.Fatalf("unknown client: %d", code)
+	}
+}

@@ -25,7 +25,8 @@
 Подсказка появляется только к месту. Сигнал в операциях (MCC, окно 30 дней) → предложение (страховка туриста, #TravelCard) → «почему я это вижу» → демо-черновик без фейкового «оформлено». Нет сигнала — витрина молчит.
 - `vitrina/signals.go`, `offers.go` — правила и расчёт кешбэка на обычном коде. Покупки через BCC, сторно, дубли и устаревшие операции исключаются.
 - `vitrina/ai.go` — единственная роль LLM: разобрать фразу о поездке в поля формы под строгой схемой. Без модели форма заполняется вручную.
+- `vitrina/recap.go` — «Итоги 2026»: статистика года и кешбэк-крючок на обычном коде, без LLM. Во фронте это сториз, финальный слайд ведёт в подсказку витрины.
 - `vitrina/session.go` — состояние сессии в памяти: скрытия, черновики, события.
-- `vitrina/main.go` — `/api/clients`, `/api/clients/{id}/home`, `.../offers/{offer}/open|complete`, `.../hide|unhide/{service}`, `/api/parse-trip`, `/api/reset`; статика из `web/`.
+- `vitrina/main.go` — `/api/clients`, `/api/clients/{id}/home`, `.../recap`, `.../offers/{offer}/open|complete`, `.../hide|unhide/{service}`, `/api/parse-trip`, `/api/reset`; статика из `web/`.
 - `vitrina/web/` — мокап SuperApp и панель жюри (`index.html`, `app.js`, `style.css`).
 - Проверка: `cd vitrina && go vet ./... && go test -race ./...`; браузер: `scripts/browser-check.cjs` (см. README).

@@ -102,6 +102,34 @@ const ok = (cond, msg) => { if (!cond) throw new Error("FAIL: " + msg); console.
   await page.waitForSelector("#offers .offer");
   ok(true, "API 500 shows error card, retry recovers");
 
+  // Recap 2026 stories: c2 has trips, a "missed" hook and an offer at the end
+  await client("c2");
+  await page.click("#recapBtn");
+  await page.waitForSelector("#story:not([hidden]) .slide .big");
+  await shot("10-recap-intro");
+  const total = await page.locator("#bars span").count();
+  ok(total >= 5, `recap has ${total} slides`);
+  for (let k = 1; k < total; k++) await page.click("#storyNext");
+  await page.waitForSelector("#recapShare");
+  const share = await page.textContent("#shareCard");
+  ok(!/₸|\d[\d\s]{3,}\d|Magnum|Hotel/.test(share.replace("2026", "")), "share card has no amounts or merchants");
+  await shot("11-recap-final");
+  await page.keyboard.press("Escape");
+  ok(await page.locator("#story").isHidden(), "Esc closes recap");
+  await page.click("#recapBtn");
+  await page.waitForSelector("#story:not([hidden])");
+  for (let k = 1; k < total; k++) await page.keyboard.press("ArrowRight");
+  await page.click("#recapCta");
+  await page.waitForSelector("dialog[open]");
+  ok(await page.locator("#story").isHidden(), "recap CTA opens the offer sheet");
+  await page.click("dialog [data-close]");
+  await client("c7");
+  await page.click("#recapBtn");
+  await page.waitForSelector("#story:not([hidden])");
+  for (let k = 0; k < 8; k++) await page.keyboard.press("ArrowRight");
+  ok(await page.locator("#recapCta").count() === 0, "c7 recap ends without an offer");
+  await page.click("#storyClose");
+
   // Every visible button does something (has a handler or is a submit/close)
   const dead = await page.$$eval("button", bs => bs.filter(b => b.offsetParent && !b.onclick && b.type !== "submit" && !b.hasAttribute("data-close")).map(b => b.outerHTML.slice(0, 80)));
   ok(dead.length === 0, "no dead buttons " + dead.join(" "));
