@@ -80,7 +80,10 @@ func (a *app) client(w http.ResponseWriter, r *http.Request) (Client, bool) {
 
 func (a *app) clients(w http.ResponseWriter, r *http.Request) {
 	type brief struct {
-		ID, Name, Lang, Note string
+		ID   string `json:"id"`
+		Name string `json:"name"`
+		Lang string `json:"lang"`
+		Note string `json:"note"`
 	}
 	out := []brief{}
 	for _, c := range a.list {
