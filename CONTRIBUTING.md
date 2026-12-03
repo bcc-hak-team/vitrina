@@ -34,4 +34,4 @@ go run .
 - Каждый умеет запустить демо со своего ноутбука.
 
 ## AI-агенты
-Правила для всех агентов (Claude, Codex, Gemini, Cursor) — в `AGENTS.md`; `CLAUDE.md` просто подключает его. Настройки Claude — и `.claude/settings.json` (разрешённые команды). Личные настройки — в `.claude/settings.local.json`, он не коммитится.
+Правила для всех агентов (Claude, Codex, Gemini, Cursor) — в `AGENTS.md`; `CLAUDE.md` просто подключает его. Разрешённые команды для Claude — в `.claude/settings.json`. Личные настройки — в `.claude/settings.local.json`, он не коммитится.
