@@ -29,7 +29,7 @@ const T = {
     res_tc: "Карта не выпущена. Чтобы открыть её по-настоящему: Новый счёт или продукт → Открыть карту → #TravelCard.",
     done: "Готово", repeat: "Эта заявка уже была сохранена — новая не создана.",
     err_form: "Проверьте поля: ", net: "Сеть недоступна, попробуйте ещё раз.",
-    tag_tc: "Карты", tag_ins: "Страхование",
+    tag_tc: "Карты", tag_ins: "Страхование", tile_travel_sub: "Билеты, отели, полис",
     bal_sub: "Доступно на всех счетах", recap_bubble: "Итоги 2026", st_cashback: "Кешбэк", st_deposit: "Депозиты",
     nav_pay: "Платежи", nav_profile: "Профиль",
     r_title: "Ваш 2026 с BCC", r1_k: "Ваш год в цифрах", r1_ops: "операций по карте", r1_spend: "на сумму",
@@ -74,7 +74,7 @@ const T = {
     res_tc: "Карта шығарылмады. Шынымен ашу үшін: Жаңа шот немесе өнім → Карта ашу → #TravelCard.",
     done: "Дайын", repeat: "Бұл өтінім бұрын сақталған — жаңасы жасалмады.",
     err_form: "Өрістерді тексеріңіз: ", net: "Желі қолжетімсіз, қайталап көріңіз.",
-    tag_tc: "Карталар", tag_ins: "Сақтандыру",
+    tag_tc: "Карталар", tag_ins: "Сақтандыру", tile_travel_sub: "Билет, қонақүй, полис",
     bal_sub: "Барлық шоттарда қолжетімді", recap_bubble: "2026 қорытындысы", st_cashback: "Кешбэк", st_deposit: "Депозиттер",
     nav_pay: "Төлемдер", nav_profile: "Профиль",
     r_title: "Сіздің 2026 жылыңыз BCC-мен", r1_k: "Жылыңыз сандармен", r1_ops: "карта бойынша операция", r1_spend: "жалпы сомасы",
@@ -141,7 +141,7 @@ function renderHome() {
       <div class="offer-head"><span class="offer-ico${o.service === "travelcard" ? " tc" : ""}" aria-hidden="true">${o.service === "travelcard" ? "💳" : "🛡️"}</span>
         <div><h3>${esc(o.title)}</h3><span class="tag">BCC · ${t(o.service === "travelcard" ? "tag_tc" : "tag_ins")}</span></div></div>
       <p>${esc(o.text)}</p>
-      <details${$("jury").checked ? " open" : ""}><summary>${t("why")}</summary><ul>${o.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>
+      <details><summary>${t("why")}</summary><ul>${o.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>
       <div class="row">
         <button type="button" class="btn" data-open="${i}">${esc(o.cta)}</button>
         <button type="button" class="link" data-hide="${esc(o.service)}">${t("hide")}</button>
@@ -264,6 +264,7 @@ function insuranceView(o) {
 
   $("hasPolicy").onclick = () => { sheet.close(); hide("travel_insurance", "has_policy"); };
 
+  $("tripForm").oninput = () => { $("formErr").textContent = ""; };
   $("tripForm").onsubmit = async e => {
     e.preventDefault();
     const trip = { country: $("country").value, start: $("start").value, end: $("end").value, travellers: Number($("trav").value) };
@@ -462,6 +463,11 @@ function selectClient(c) {
 }
 
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { st.lang = b.dataset.lang; if (st.client) load(); });
+$("panelToggle").onclick = () => {
+  const off = document.body.classList.toggle("demo");
+  $("panelToggle").setAttribute("aria-expanded", !off);
+  $("panelToggle").textContent = off ? "Панель жюри ⟩" : "⟨ Скрыть панель";
+};
 $("jury").onchange = () => st.home && renderHome();
 $("reset").onclick = async () => { try { await api("POST", "/api/reset"); } catch { toast(t("net")); } load(); };
 
