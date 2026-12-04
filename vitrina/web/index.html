@@ -19,37 +19,31 @@
       <div class="hero">
         <small data-t="bal_sub"></small>
         <div class="bal" id="bal">—</div>
-        <!-- decorative sparkline, no real balance history -->
-        <svg class="spark" viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true">
-          <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00C281" stop-opacity=".45"/><stop offset="1" stop-color="#00C281" stop-opacity="0"/></linearGradient></defs>
-          <path class="area" d="M0 50 C30 46 45 30 70 34 S115 52 140 40 S185 12 210 22 S255 40 280 18 S310 8 320 6 V64 H0Z"/>
-          <path class="line" d="M0 50 C30 46 45 30 70 34 S115 52 140 40 S185 12 210 22 S255 40 280 18 S310 8 320 6"/>
-        </svg>
       </div>
-      <div class="card3d" aria-hidden="true">
-        <div class="bal-row"><b class="logo">bcc</b><span class="chip">VISA</span></div>
-        <span class="emv"></span>
-        <small id="card">—</small>
+      <!-- decorative: accounts are not clickable in the demo -->
+      <div class="accounts" aria-hidden="true">
+        <div class="acc"><span class="acc-ico" data-ico="card"></span><span><b data-t="card"></b><small id="card">—</small></span><b id="accCard">—</b></div>
+        <div class="acc"><span class="acc-ico" data-ico="deposit"></span><span><b data-t="acc_dep"></b><small>KZT</small></span><b id="accDep">—</b></div>
       </div>
     </section>
 
     <div class="body">
       <div class="stories" id="stories">
         <button type="button" class="story-bubble" id="recapBtn"><span class="ring"><b>2026</b></span><i data-t="recap_bubble"></i></button>
-        <div class="story-bubble seen" aria-hidden="true"><span class="ring"><b>%</b></span><i data-t="st_cashback"></i></div>
-        <div class="story-bubble seen" aria-hidden="true"><span class="ring"><b>✈</b></span><i>Travel</i></div>
-        <div class="story-bubble seen" aria-hidden="true"><span class="ring"><b>₸</b></span><i data-t="st_deposit"></i></div>
+        <div class="story-bubble seen" aria-hidden="true"><span class="ring"><b data-ico="pct"></b></span><i data-t="st_cashback"></i></div>
+        <div class="story-bubble seen" aria-hidden="true"><span class="ring"><b data-ico="plane"></b></span><i>Travel</i></div>
+        <div class="story-bubble seen" aria-hidden="true"><span class="ring"><b data-ico="deposit"></b></span><i data-t="st_deposit"></i></div>
       </div>
 
       <h2><span data-t="for_you"></span> <span class="ai">AI</span></h2>
       <div id="offers" aria-live="polite"></div>
       <div id="drafts"></div>
       <!-- decorative: not buttons in the demo -->
-      <div class="bento" aria-hidden="true">
-        <div class="tile big"><span class="ico3d">✈️</span><b>Travel</b><i data-t="tile_travel_sub"></i></div>
-        <div class="tile"><span class="ico3d">🛍️</span><b>Mall</b></div>
-        <div class="tile"><span class="ico3d">🛡️</span><b data-t="tag_ins"></b></div>
-        <div class="tile wide"><span class="ico3d">⇄</span><b data-t="tile_transfer"></b><span class="ico3d">🧾</span><b data-t="tile_pay"></b></div>
+      <div class="quick" aria-hidden="true">
+        <div><span data-ico="plane"></span><i>Travel</i></div>
+        <div><span data-ico="bag"></span><i>Mall</i></div>
+        <div><span data-ico="shield"></span><i data-t="tag_ins"></i></div>
+        <div><span data-ico="swap"></span><i data-t="tile_transfer"></i></div>
       </div>
       <h2 data-t="recent"></h2>
       <div class="tx" id="tx"></div>

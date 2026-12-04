@@ -30,7 +30,7 @@ const T = {
     done: "Готово", repeat: "Эта заявка уже была сохранена — новая не создана.",
     err_form: "Проверьте поля: ", net: "Сеть недоступна, попробуйте ещё раз.",
     tag_tc: "Карты", tag_ins: "Страхование", tile_travel_sub: "Билеты, отели, полис",
-    bal_sub: "Доступно на всех счетах", recap_bubble: "Итоги 2026", st_cashback: "Кешбэк", st_deposit: "Депозиты",
+    bal_sub: "Доступно на всех счетах", acc_dep: "Депозит", recap_bubble: "Итоги 2026", st_cashback: "Кешбэк", st_deposit: "Депозиты",
     nav_pay: "Платежи", nav_profile: "Профиль",
     r_title: "Ваш 2026 с BCC", r1_k: "Ваш год в цифрах", r1_ops: "операций по карте", r1_spend: "на сумму",
     r2_k: "Больше всего вы тратили на", r2_of: "всех трат",
@@ -75,7 +75,7 @@ const T = {
     done: "Дайын", repeat: "Бұл өтінім бұрын сақталған — жаңасы жасалмады.",
     err_form: "Өрістерді тексеріңіз: ", net: "Желі қолжетімсіз, қайталап көріңіз.",
     tag_tc: "Карталар", tag_ins: "Сақтандыру", tile_travel_sub: "Билет, қонақүй, полис",
-    bal_sub: "Барлық шоттарда қолжетімді", recap_bubble: "2026 қорытындысы", st_cashback: "Кешбэк", st_deposit: "Депозиттер",
+    bal_sub: "Барлық шоттарда қолжетімді", acc_dep: "Депозит", recap_bubble: "2026 қорытындысы", st_cashback: "Кешбэк", st_deposit: "Депозиттер",
     nav_pay: "Төлемдер", nav_profile: "Профиль",
     r_title: "Сіздің 2026 жылыңыз BCC-мен", r1_k: "Жылыңыз сандармен", r1_ops: "карта бойынша операция", r1_spend: "жалпы сомасы",
     r2_k: "Ең көп жұмсағаныңыз", r2_of: "барлық шығынның",
@@ -131,14 +131,18 @@ async function load() {
   renderHome();
 }
 
+
 function renderHome() {
   const h = st.home;
-  $("card").textContent = `${t("card")} ${h.client.card}`;
-  $("bal").textContent = money(412300); // shortcut: fixed demo balance, no account API
+  $("card").textContent = h.client.card;
+  // shortcut: fixed demo balances, no account API; total = card + deposit
+  $("bal").textContent = money(412300);
+  $("accCard").textContent = money(312300);
+  $("accDep").textContent = money(100000);
   $("avatar").textContent = h.client.name?.[0] || "B";
   $("offers").innerHTML = h.offers.length ? h.offers.map((o, i) => `
     <article class="offer">
-      <div class="offer-head"><span class="offer-ico${o.service === "travelcard" ? " tc" : ""}" aria-hidden="true">${o.service === "travelcard" ? "💳" : "🛡️"}</span>
+      <div class="offer-head"><span class="offer-ico${o.service === "travelcard" ? " tc" : ""}" aria-hidden="true">${icon(o.service === "travelcard" ? "card" : "shield")}</span>
         <div><h3>${esc(o.title)}</h3><span class="tag">BCC · ${t(o.service === "travelcard" ? "tag_tc" : "tag_ins")}</span></div></div>
       <p>${esc(o.text)}</p>
       <details><summary>${t("why")}</summary><ul>${o.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>
@@ -162,12 +166,24 @@ function renderHome() {
 }
 
 const fmtDay = d => new Date(d + "T00:00:00").toLocaleDateString(st.lang === "kk" ? "kk-KZ" : "ru-RU", { day: "numeric", month: "long" });
-// icon only; categories for money logic live in Go
+// line icons, one style; categories for money logic live in Go
+const ICO = {
+  plane: "M2 16l20-6-20-6 4 6zM6 10h8", hotel: "M3 20V6h10v14M13 10h8v10M7 10h2M7 14h2M3 20h18",
+  taxi: "M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 17v2M17 17v2", cart: "M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01",
+  cup: "M5 8h11v5a5 5 0 0 1-10 0zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M11 3v2", fuel: "M4 20V5h9v15M3 20h11M13 9l4 3v6a1.5 1.5 0 0 0 3 0V9l-3-3M6 9h5",
+  bulb: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z", box: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10",
+  film: "M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4", card: "M3 6h18v12H3zM3 10h18M7 15h3",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4", bag: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",
+  swap: "M4 8h14l-3-3M20 16H6l3 3", receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
+  pct: "M19 5L5 19M7 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", deposit: "M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18",
+};
+const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
 function txIcon(mcc) {
-  if (mcc === 4511 || mcc >= 3000 && mcc <= 3302) return "✈️";
-  if (mcc === 7011 || mcc >= 3501 && mcc <= 3999) return "🏨";
-  return { 4121: "🚕", 5411: "🛒", 5812: "☕", 5814: "☕", 5541: "⛽", 5542: "⛽", 4900: "💡", 5964: "📦", 7832: "🎬" }[mcc] || "💳";
+  if (mcc === 4511 || mcc >= 3000 && mcc <= 3302) return icon("plane");
+  if (mcc === 7011 || mcc >= 3501 && mcc <= 3999) return icon("hotel");
+  return icon({ 4121: "taxi", 5411: "cart", 5812: "cup", 5814: "cup", 5541: "fuel", 5542: "fuel", 4900: "bulb", 5964: "box", 7832: "film" }[mcc] || "card");
 }
+document.querySelectorAll("[data-ico]").forEach(e => { e.innerHTML = icon(e.dataset.ico); });
 
 function countryName(code) {
   const c = st.countries.find(c => c.code === code);
