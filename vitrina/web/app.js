@@ -1,502 +1,656 @@
-// UI strings. kk: needs review by a native speaker.
-const T = {
+"use strict";
+const copy = {
   ru: {
-    hi: "Привет", card: "Карта", for_you: "Для вас", recent: "Последние операции",
-    tile_transfer: "Переводы", tile_pay: "Платежи", nav_home: "Главная", nav_cards: "Карты", nav_stats: "Аналитика", nav_chat: "Чат",
-    loading: "Подбираем…", why: "Почему я это вижу", hide: "Скрыть",
-    empty: "Сейчас нечего предложить — и это нормально: подсказка появится, только когда она к месту.",
-    error: "Не удалось загрузить предложения.", retry: "Повторить",
-    hidden_toast: "Скрыто на 30 дней", undo: "Вернуть", gone: "Предложение уже недоступно",
-    drafts: "Ваши демо-заявки",
-    ins_intro: "Опишите поездку своими словами — AI заполнит поля, вы проверите. Или заполните вручную.",
-    ins_ph: "Например: летим вдвоём в Стамбул с 20 по 27 декабря",
-    trip_label: "Поездка своими словами", fill: "Заполнить", filling: "Разбираем…",
-    src_model: "Заполнено AI — проверьте поля перед подтверждением.",
-    src_off: "AI не подключён — заполните поля вручную.",
-    src_error: "AI сейчас недоступен — заполните поля вручную.",
-    dropped: "AI не смог надёжно определить: ",
-    f_country: "Страна", f_start: "Вылет", f_end: "Возвращение", f_trav: "Сколько человек", choose: "— выберите —",
-    confirm_ins: "Подготовить демо-заявку", has_policy: "У меня уже есть полис",
-    ins_note: "Это черновик заявки в демо. Тариф и условия покажет страховая на следующем шаге.",
-    res_title: "Демо-черновик ", res_ins: "Полис не оформлен и не оплачен. Чтобы оформить его по-настоящему: Сервисы → Страхование → Страхование туриста.",
-    tc_intro: "Расчёт по вашим покупкам за 30 дней, которые прошли не через приложение BCC:",
-    tc_total: "≈ кешбэк", tc_spend: "Итого покупок",
-    tc_note: "Оценка снизу: 4% на каждую покупку. 7% по Казахстану и 1,5% на остальное не считаем. Максимум 50 000 ₸ в месяц. Платежи внутри приложения кешбэк не дают.",
-    tc_capped: "Упёрлись в лимит 50 000 ₸.",
-    tc_link: "Условия карты на bcc.kz", tc_apply: "Оформить демо-заявку",
-    tc_confirm: "Подтвердите: сохраняем демо-заявку на #TravelCard. Карта не выпускается.",
-    yes: "Подтвердить", back: "Назад",
-    res_tc: "Карта не выпущена. Чтобы открыть её по-настоящему: Новый счёт или продукт → Открыть карту → #TravelCard.",
-    done: "Готово", repeat: "Эта заявка уже была сохранена — новая не создана.",
-    err_form: "Проверьте поля: ", net: "Сеть недоступна, попробуйте ещё раз.",
-    tag_tc: "Карты", tag_ins: "Страхование", tile_travel_sub: "Билеты, отели, полис",
-    bal_sub: "Доступно на всех счетах", acc_dep: "Депозит", recap_bubble: "Итоги 2026", st_cashback: "Кешбэк", st_deposit: "Депозиты",
-    nav_pay: "Платежи", nav_profile: "Профиль",
-    r_title: "Ваш 2026 с BCC", r1_k: "Ваш год в цифрах", r1_ops: "операций по карте", r1_spend: "на сумму",
-    r2_k: "Больше всего вы тратили на", r2_of: "всех трат",
-    r3_k: "Любимое место", r3_visits: "{n} раз за год",
-    r4_k: "Путешествия", r4_flights: "перелётов", r4_bcc: "{n} покупок в поездках — через приложение BCC 💚", r4_taxi: "И ещё {n} поездок на такси",
-    r5_k: "Кешбэк за поездки", r5_missed: "С #TravelCard за эти поездки вернулось бы", r5_earned: "По условиям #TravelCard за поездки это",
-    r5_note: "Оценка снизу: 4% от билетов, отелей и такси вне приложения BCC, не больше 50 000 ₸ в месяц.",
-    r5_note_earned: " Если оплачивали картой #TravelCard.",
-    r6_k: "В 2027 году", r6_offer: "Подсказка к вашим следующим планам:", r6_none: "Спасибо, что были с нами. Подсказка появится, только когда она к месту.",
-    r_share: "Поделиться", r_copied: "Скопировано — без сумм и мест", r_share_head: "Мой 2026 с BCC 💚", r_cities: "городов",
-    cat_taxi: "Такси", cat_travel: "Путешествия", cat_groceries: "Продукты", cat_cafe: "Кафе и рестораны", cat_fuel: "Топливо",
-    cat_utilities: "Коммуналка", cat_fun: "Кино и развлечения", cat_shopping: "Маркетплейсы", cat_other: "Другое",
-    k_airline: "авиабилет", k_hotel: "отель", k_taxi: "такси", k_car_rental: "аренда авто", k_tour: "тур",
+    prototype: "Концепт SuperApp · демо",
+    scenarios: "Демонстрация",
+    choose: "Выберите сценарий",
+    synthetic: "Синтетические профили",
+    reset: "↻ Начать сценарий заново",
+    yourBank: "Ваш повседневный банк",
+    account: "Доступно на карте",
+    forYou: "В подходящий момент",
+    history: "Последние операции",
+    recent: "Ноябрь — декабрь",
+    privacy: "Демонстрационные данные. Реальные счета не подключены.",
+    behind: "Как это работает",
+    decision: "Почему эта подсказка",
+    session: "Этот сценарий · текущая сессия",
+    engineHelp:
+      "Модель получает только признаки поездки и коды пунктов. Правила проверяют ответ.",
+    limitations:
+      "Черновик сохраняется в памяти сервера на время демосессии. Это не оформление полиса и не расчёт стоимости.",
+    travel: "Поездка",
+    greeting: "Привет, ",
+    demoDate: "Дата демо: ",
+    persona: [
+      "Купила авиабилет",
+      "Повседневные расходы",
+      "Онлайн-покупки",
+      "Сапарға дайындық",
+      "Уже использует BCC Travel",
+    ],
+    signal: "Есть повод уточнить",
+    momentTitle: "Билет куплен.<br>Что ещё взять с собой?",
+    momentText:
+      "Если покупка авиабилета — для вашей поездки, соберём короткий план подготовки.",
+    start: "Подготовиться к поездке",
+    later: "Не сейчас",
+    why: "Почему я это вижу?",
+    whyText:
+      "Недавняя покупка у авиакомпании. Мы не знаем, для кого билет и куда вы летите. Поэтому сначала уточним планы.",
+    noTitle: "Всё спокойно",
+    noText:
+      "Сейчас нет подходящего повода для подсказки. Повседневные покупки не превращаем в рекламу.",
+    hiddenTitle: "Подсказка скрыта",
+    hiddenText: "Больше не покажем её в этой демосессии. Хорошей поездки!",
+    savedTitle: "План поездки готов",
+    savedText: "Черновик заявки сохранён. Можно вернуться и проверить детали.",
+    view: "Посмотреть черновик",
+    fact: "Сигнал из операции",
+    factText:
+      "Покупка у авиакомпании за последние 14 дней. Направление не определяем.",
+    unknown: "Сначала спрашиваем",
+    unknownText:
+      "Билет может быть для другого человека. Наличие страховки нам неизвестно.",
+    action: "Одно полезное действие",
+    actionText:
+      "Чек-лист подготовки и черновик заявки. Без выдуманных тарифов и автоматической покупки.",
+    noFact: "Нет подходящего сигнала",
+    noFactText:
+      "В выбранном окне нет внешней покупки авиабилета. Оставляем витрину пустой.",
+    stopped: "Учитываем выбор",
+    stoppedText:
+      "После скрытия или подготовки черновика предложение повторно не показываем.",
+    shown: "Подсказка показана",
+    opened: "План открыт",
+    prepared: "Черновик подготовлен",
+    local: "Локальные правила",
+    ai: "Ollama · ответ проверен",
+    kkNote: "",
+    error:
+      "Не удалось выполнить действие. Проверьте подключение и попробуйте ещё раз.",
+    close: "Закрыть",
+    step: "Шаг",
+    contextTitle: "Какая поездка у вас в планах?",
+    contextIntro: "Отметьте, что важно. Личные данные не нужны.",
+    family: "Еду с детьми",
+    familyHint: "Добавим проверку документов ребёнка.",
+    sport: "Планирую активный отдых",
+    sportHint: "Напомним проверить покрытие для выбранных занятий.",
+    insured: "Страховка уже есть",
+    insuredHint: "Предложим проверить действующий полис.",
+    getPlan: "Собрать мой план",
+    loading: "Готовим план…",
+    planTitle: "Перед поездкой",
+    planIntro:
+      "Короткий список с учётом ваших ответов. Отметьте, что уже готово.",
+    insuranceCTA: "Подготовить заявку на страховку",
+    done: "Готово",
+    back: "Назад",
+    detailsTitle: "Детали поездки",
+    detailsIntro:
+      "Эти данные нужны для черновика. Условия и стоимость уточняются при оформлении.",
+    country: "Куда едете?",
+    selectCountry: "Выберите страну",
+    startDate: "Дата начала",
+    endDate: "Дата окончания",
+    travelers: "Путешественники",
+    next: "Проверить данные",
+    reviewTitle: "Всё верно?",
+    reviewIntro: "Проверьте детали перед сохранением черновика.",
+    dates: "Период поездки",
+    people: "Человек",
+    consent: "Подтверждаю детали поездки",
+    demoNotice:
+      "Демо: деньги не списываются, полис не выпускается. Черновик не отправляется в банк или страховую компанию.",
+    save: "Сохранить черновик",
+    saving: "Сохраняем…",
+    successTitle: "К поездке на шаг ближе",
+    successIntro:
+      "Черновик готов. Для покупки полиса потребуется подключение к сервису страхования BCC.",
+    download: "Скачать черновик",
+    home: "На главную",
+    dateError:
+      "Выберите даты: начало не раньше даты демо и в пределах года, поездка — до 90 дней.",
+    resetDone: "Сценарий сброшен",
+    checklistHint:
+      "Пункты чек-листа — напоминания. Уточняйте требования для вашей поездки у официальных источников.",
+    insuredNotice:
+      "У вас уже есть страховка. Проверьте срок, территорию и условия действующего полиса.",
+    countries: {
+      TR: "Турция",
+      AE: "ОАЭ",
+      GE: "Грузия",
+      TH: "Таиланд",
+      OTHER: "Другая страна",
+    },
+    items: {
+      documents: [
+        "Проверьте документы",
+        "Паспорт, срок действия и правила въезда для вашей поездки.",
+      ],
+      baggage: [
+        "Уточните правила багажа",
+        "Норма багажа и ручной клади зависит от билета и перевозчика.",
+      ],
+      insurance: [
+        "Продумайте страховую защиту",
+        "Сравните территорию, сроки, покрытие и исключения перед покупкой.",
+      ],
+      coverage: [
+        "Проверьте действующий полис",
+        "Совпадают ли страна, даты и участники с условиями страховки?",
+      ],
+      children: [
+        "Подготовьте документы детей",
+        "Уточните документы и разрешения для поездки с ребёнком.",
+      ],
+      sport: [
+        "Проверьте покрытие активного отдыха",
+        "Уточните, входят ли выбранные занятия в условия вашего полиса.",
+      ],
+    },
   },
   kk: {
-    hi: "Сәлем", card: "Карта", for_you: "Сізге", recent: "Соңғы операциялар",
-    tile_transfer: "Аударымдар", tile_pay: "Төлемдер", nav_home: "Басты", nav_cards: "Карталар", nav_stats: "Талдау", nav_chat: "Чат",
-    loading: "Іріктеп жатырмыз…", why: "Неге мұны көріп тұрмын", hide: "Жасыру",
-    empty: "Қазір ұсынатын ештеңе жоқ — бұл қалыпты: кеңес орынды болғанда ғана шығады.",
-    error: "Ұсыныстарды жүктеу мүмкін болмады.", retry: "Қайталау",
-    hidden_toast: "30 күнге жасырылды", undo: "Қайтару", gone: "Ұсыныс енді қолжетімсіз",
-    drafts: "Сіздің демо-өтінімдеріңіз",
-    ins_intro: "Сапарды өз сөзіңізбен сипаттаңыз — AI өрістерді толтырады, сіз тексересіз. Немесе қолмен толтырыңыз.",
-    ins_ph: "Мысалы: 20–27 желтоқсан аралығында екеуміз Стамбұлға ұшамыз",
-    trip_label: "Сапар өз сөзіңізбен", fill: "Толтыру", filling: "Талдап жатырмыз…",
-    src_model: "AI толтырды — растау алдында тексеріңіз.",
-    src_off: "AI қосылмаған — өрістерді қолмен толтырыңыз.",
-    src_error: "AI қазір қолжетімсіз — өрістерді қолмен толтырыңыз.",
-    dropped: "AI сенімді анықтай алмады: ",
-    f_country: "Ел", f_start: "Ұшу", f_end: "Оралу", f_trav: "Неше адам", choose: "— таңдаңыз —",
-    confirm_ins: "Демо-өтінім дайындау", has_policy: "Менде полис бар",
-    ins_note: "Бұл демодағы өтінім жобасы. Тариф пен шарттарды келесі қадамда сақтандыру компаниясы көрсетеді.",
-    res_title: "Демо-жоба ", res_ins: "Полис рәсімделмеді және төленбеді. Шынымен рәсімдеу үшін: Сервистер → Сақтандыру → Туристті сақтандыру.",
-    tc_intro: "BCC қосымшасынан тыс өткен соңғы 30 күндегі сатып алуларыңыз бойынша есеп:",
-    tc_total: "≈ кешбэк", tc_spend: "Барлық сатып алу",
-    tc_note: "Төменгі баға: әр сатып алуға 4%. Қазақстан бойынша 7% және қалғанына 1,5% есептелмейді. Айына ең көбі 50 000 ₸. Қосымша ішіндегі төлемдерге кешбэк жоқ.",
-    tc_capped: "50 000 ₸ шегіне жеттік.",
-    tc_link: "Карта шарттары bcc.kz сайтында", tc_apply: "Демо-өтінім рәсімдеу",
-    tc_confirm: "Растаңыз: #TravelCard демо-өтінімін сақтаймыз. Карта шығарылмайды.",
-    yes: "Растау", back: "Артқа",
-    res_tc: "Карта шығарылмады. Шынымен ашу үшін: Жаңа шот немесе өнім → Карта ашу → #TravelCard.",
-    done: "Дайын", repeat: "Бұл өтінім бұрын сақталған — жаңасы жасалмады.",
-    err_form: "Өрістерді тексеріңіз: ", net: "Желі қолжетімсіз, қайталап көріңіз.",
-    tag_tc: "Карталар", tag_ins: "Сақтандыру", tile_travel_sub: "Билет, қонақүй, полис",
-    bal_sub: "Барлық шоттарда қолжетімді", acc_dep: "Депозит", recap_bubble: "2026 қорытындысы", st_cashback: "Кешбэк", st_deposit: "Депозиттер",
-    nav_pay: "Төлемдер", nav_profile: "Профиль",
-    r_title: "Сіздің 2026 жылыңыз BCC-мен", r1_k: "Жылыңыз сандармен", r1_ops: "карта бойынша операция", r1_spend: "жалпы сомасы",
-    r2_k: "Ең көп жұмсағаныңыз", r2_of: "барлық шығынның",
-    r3_k: "Сүйікті орын", r3_visits: "жылына {n} рет",
-    r4_k: "Саяхаттар", r4_flights: "ұшу", r4_bcc: "Сапардағы {n} сатып алу — BCC қосымшасы арқылы 💚", r4_taxi: "Тағы {n} рет такси",
-    r5_k: "Сапарлар үшін кешбэк", r5_missed: "#TravelCard-пен осы сапарлардан қайтатын еді", r5_earned: "#TravelCard шарттары бойынша сапарларға бұл",
-    r5_note: "Төменгі баға: BCC қосымшасынан тыс билет, қонақүй және такси сомасының 4%, айына 50 000 ₸-ден аспайды.",
-    r5_note_earned: " Егер #TravelCard картасымен төлесеңіз.",
-    r6_k: "2027 жылы", r6_offer: "Келесі жоспарларыңызға кеңес:", r6_none: "Бізбен болғаныңызға рахмет. Кеңес орынды болғанда ғана шығады.",
-    r_share: "Бөлісу", r_copied: "Көшірілді — сомасыз және орынсыз", r_share_head: "Менің 2026 жылым BCC-мен 💚", r_cities: "қала",
-    cat_taxi: "Такси", cat_travel: "Саяхат", cat_groceries: "Азық-түлік", cat_cafe: "Кафе мен мейрамхана", cat_fuel: "Жанармай",
-    cat_utilities: "Коммуналдық", cat_fun: "Кино мен ойын-сауық", cat_shopping: "Маркетплейстер", cat_other: "Басқа",
-    k_airline: "әуе билеті", k_hotel: "қонақүй", k_taxi: "такси", k_car_rental: "көлік жалдау", k_tour: "тур",
+    prototype: "SuperApp тұжырымдамасы · демо",
+    scenarios: "Көрсетілім",
+    choose: "Сценарийді таңдаңыз",
+    synthetic: "Жасанды профильдер",
+    reset: "↻ Сценарийді қайта бастау",
+    yourBank: "Күнделікті банкіңіз",
+    account: "Картадағы қолжетімді сома",
+    forYou: "Дәл уақытында",
+    history: "Соңғы операциялар",
+    recent: "Қараша — желтоқсан",
+    privacy: "Демо деректер. Нақты шоттар қосылмаған.",
+    behind: "Қалай жұмыс істейді",
+    decision: "Неліктен бұл ұсыныс",
+    session: "Осы сценарий · ағымдағы сессия",
+    engineHelp:
+      "Модельге тек сапар белгілері мен тармақ кодтары беріледі. Жауап ережелермен тексеріледі.",
+    limitations:
+      "Өтінім жобасы демосессия кезінде сервер жадында сақталады. Бұл полисті рәсімдеу немесе бағаны есептеу емес.",
+    travel: "Сапар",
+    greeting: "Сәлем, ",
+    demoDate: "Демо күні: ",
+    persona: [
+      "Әуе билетін сатып алды",
+      "Күнделікті шығындар",
+      "Онлайн сатып алу",
+      "Сапарға дайындық",
+      "BCC Travel пайдаланады",
+    ],
+    signal: "Нақтылап алайық",
+    momentTitle: "Билет алынды.<br>Тағы не дайындау керек?",
+    momentText:
+      "Әуе билетін өз сапарыңызға алсаңыз, дайындық жоспарын бірге құрайық.",
+    start: "Сапарға дайындалу",
+    later: "Кейінірек",
+    why: "Неліктен көріп тұрмын?",
+    whyText:
+      "Жақында әуе компаниясынан сатып алу болды. Билет кімге және қай бағытқа алынғанын білмейміз. Алдымен жоспарыңызды нақтылаймыз.",
+    noTitle: "Бәрі тыныш",
+    noText:
+      "Қазір ұсыныс жасауға себеп жоқ. Күнделікті сатып алуларды жарнамаға айналдырмаймыз.",
+    hiddenTitle: "Ұсыныс жасырылды",
+    hiddenText: "Осы демосессияда қайта көрсетпейміз. Сапарыңыз сәтті болсын!",
+    savedTitle: "Сапар жоспары дайын",
+    savedText: "Өтінім жобасы сақталды. Мәліметтерді қайта тексере аласыз.",
+    view: "Жобаны қарау",
+    fact: "Операциядан алынған белгі",
+    factText:
+      "Соңғы 14 күнде әуе компаниясынан сатып алу. Бағытты анықтамаймыз.",
+    unknown: "Алдымен сұраймыз",
+    unknownText:
+      "Билет басқа адамға алынуы мүмкін. Сақтандырудың бар-жоғын білмейміз.",
+    action: "Бір пайдалы қадам",
+    actionText:
+      "Дайындық тізімі және өтінім жобасы. Ойдан шығарылған тарифтер мен автоматты сатып алу жоқ.",
+    noFact: "Тиісті белгі жоқ",
+    noFactText:
+      "Таңдалған кезеңде сыртқы әуе билетін сатып алу жоқ. Витринаны бос қалдырамыз.",
+    stopped: "Таңдауды ескереміз",
+    stoppedText:
+      "Ұсынысты жасырғаннан немесе жобаны дайындағаннан кейін қайта көрсетпейміз.",
+    shown: "Ұсыныс көрсетілді",
+    opened: "Жоспар ашылды",
+    prepared: "Жоба дайындалды",
+    local: "Жергілікті ережелер",
+    ai: "Ollama · жауап тексерілді",
+    kkNote: "Қазақша мәтінді тіл маманы тексеруі қажет.",
+    error: "Әрекет орындалмады. Байланысты тексеріп, қайта көріңіз.",
+    close: "Жабу",
+    step: "Қадам",
+    contextTitle: "Қандай сапар жоспарлап отырсыз?",
+    contextIntro: "Маңызды тұстарды белгілеңіз. Жеке деректер қажет емес.",
+    family: "Балалармен барамын",
+    familyHint: "Баланың құжаттарын тексеруді қосамыз.",
+    sport: "Белсенді демалыс жоспарлаймын",
+    sportHint:
+      "Таңдалған іс-шаралардың сақтандыруға кіретінін тексеруді еске саламыз.",
+    insured: "Сақтандыруым бар",
+    insuredHint: "Қолданыстағы полисті тексеруді ұсынамыз.",
+    getPlan: "Жоспарымды құру",
+    loading: "Жоспар дайындалуда…",
+    planTitle: "Сапар алдында",
+    planIntro: "Жауаптарыңызға сай қысқа тізім. Дайын тармақтарды белгілеңіз.",
+    insuranceCTA: "Сақтандыру өтінімін дайындау",
+    done: "Дайын",
+    back: "Артқа",
+    detailsTitle: "Сапар мәліметтері",
+    detailsIntro:
+      "Бұл деректер жоба үшін қажет. Шарттар мен баға рәсімдеу кезінде нақтыланады.",
+    country: "Қайда барасыз?",
+    selectCountry: "Елді таңдаңыз",
+    startDate: "Басталу күні",
+    endDate: "Аяқталу күні",
+    travelers: "Саяхатшылар",
+    next: "Деректерді тексеру",
+    reviewTitle: "Бәрі дұрыс па?",
+    reviewIntro: "Жобаны сақтамас бұрын мәліметтерді тексеріңіз.",
+    dates: "Сапар мерзімі",
+    people: "Адам саны",
+    consent: "Сапар мәліметтерін растаймын",
+    demoNotice:
+      "Демо: ақша алынбайды, полис берілмейді. Жоба банкке немесе сақтандыру компаниясына жіберілмейді.",
+    save: "Жобаны сақтау",
+    saving: "Сақталуда…",
+    successTitle: "Сапарға бір қадам жақын",
+    successIntro:
+      "Жоба дайын. Полисті сатып алу үшін BCC сақтандыру сервисіне қосылу қажет.",
+    download: "Жобаны жүктеу",
+    home: "Басты бетке",
+    dateError:
+      "Күндерді таңдаңыз: басталуы демо күнінен ерте емес, бір жыл ішінде. Сапар 90 күннен аспауы керек.",
+    resetDone: "Сценарий қайта басталды",
+    checklistHint:
+      "Тізім тармақтары — еске салу. Сапар талаптарын ресми дереккөздерден нақтылаңыз.",
+    insuredNotice:
+      "Сақтандыруыңыз бар. Қолданыстағы полистің мерзімін, аумағын және шарттарын тексеріңіз.",
+    countries: {
+      TR: "Түркия",
+      AE: "БАӘ",
+      GE: "Грузия",
+      TH: "Таиланд",
+      OTHER: "Басқа ел",
+    },
+    items: {
+      documents: [
+        "Құжаттарды тексеріңіз",
+        "Паспорт, жарамдылық мерзімі және сапарға қатысты кіру ережелері.",
+      ],
+      baggage: [
+        "Жүк ережелерін нақтылаңыз",
+        "Жүк пен қол жүгі нормасы билет пен тасымалдаушыға байланысты.",
+      ],
+      insurance: [
+        "Сақтандыруды ойластырыңыз",
+        "Сатып алмас бұрын аумақты, мерзімді, қамтуды және ерекшеліктерді салыстырыңыз.",
+      ],
+      coverage: [
+        "Қолданыстағы полисті тексеріңіз",
+        "Ел, күндер және қатысушылар сақтандыру шарттарына сәйкес келе ме?",
+      ],
+      children: [
+        "Балалардың құжаттарын дайындаңыз",
+        "Баламен сапарға қажетті құжаттар мен рұқсаттарды нақтылаңыз.",
+      ],
+      sport: [
+        "Белсенді демалыс қамтуын тексеріңіз",
+        "Таңдалған іс-шаралар полис шарттарына кіретінін нақтылаңыз.",
+      ],
+    },
   },
 };
-const TC_URL = "https://www.bcc.kz/personal/cards/travelcard/";
-
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = n => Number(n).toLocaleString("ru-RU").replace(/ /g, " ") + " ₸";
-
-const st = { clients: [], countries: [], client: null, lang: "ru", home: null, model: "off" };
-const t = k => T[st.lang][k] ?? T.ru[k] ?? k;
-
-async function api(method, path, body) {
-  const r = await fetch(path, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(data.error || r.statusText), { status: r.status });
-  return data;
+let lang = "ru",
+  clients = [],
+  client,
+  demoDate = "",
+  state = {},
+  offers = [],
+  plan,
+  details = {},
+  context = { family: false, sport: false, insured: false },
+  loadVersion = 0,
+  busy = false,
+  toastTimer;
+const $ = (s) => document.querySelector(s),
+  t = (k) => copy[lang][k],
+  esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+const dialog = $("#journey");
+async function api(path, body) {
+  const response = await fetch(path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: body === undefined ? {} : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) throw Error(response.status);
+  return response.json();
 }
-
-function applyStatic() {
-  document.documentElement.lang = st.lang;
-  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
-  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === st.lang));
-}
-
-// ---------- home ----------
-async function load() {
-  applyStatic();
-  const c = st.client;
-  $("hi").textContent = `${t("hi")}, ${c.name}`;
-  $("offers").innerHTML = `<div class="loading">${t("loading")}</div>`;
-  try {
-    st.home = await api("GET", `/api/clients/${c.id}/home?lang=${st.lang}`);
-  } catch (e) {
-    st.home = null;
-    $("offers").innerHTML = `<div class="error">${t("error")}<br><button type="button" class="btn" id="retry">${t("retry")}</button></div>`;
-    $("retry").onclick = load;
-    renderDebug();
-    return;
-  }
-  renderHome();
-}
-
-
-function renderHome() {
-  const h = st.home;
-  $("card").textContent = h.client.card;
-  // shortcut: fixed demo balances, no account API; total = card + deposit
-  $("bal").textContent = money(412300);
-  $("accCard").textContent = money(312300);
-  $("accDep").textContent = money(100000);
-  $("avatar").textContent = h.client.name?.[0] || "B";
-  $("offers").innerHTML = h.offers.length ? h.offers.map((o, i) => `
-    <article class="offer">
-      <div class="offer-head"><span class="offer-ico${o.service === "travelcard" ? " tc" : ""}" aria-hidden="true">${icon(o.service === "travelcard" ? "card" : "shield")}</span>
-        <div><h3>${esc(o.title)}</h3><span class="tag">BCC · ${t(o.service === "travelcard" ? "tag_tc" : "tag_ins")}</span></div></div>
-      <p>${esc(o.text)}</p>
-      <details><summary>${t("why")}</summary><ul>${o.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>
-      <div class="row">
-        <button type="button" class="btn" data-open="${i}">${esc(o.cta)}</button>
-        <button type="button" class="link" data-hide="${esc(o.service)}">${t("hide")}</button>
-      </div>
-    </article>`).join("") : `<div class="empty">${t("empty")}</div>`;
-  $("offers").querySelectorAll("[data-open]").forEach(b => b.onclick = () => openOffer(h.offers[b.dataset.open]));
-  $("offers").querySelectorAll("[data-hide]").forEach(b => b.onclick = () => hide(b.dataset.hide));
-
-  $("drafts").innerHTML = h.drafts?.length ? `<h2>${t("drafts")}</h2>` + h.drafts.map(d =>
-    `<div class="draft"><b>${esc(d.id)}</b> · ${d.service === "travelcard" ? "#TravelCard" : esc(T[st.lang].f_country) + ": " + esc(countryName(d.trip?.country))} — ${d.service === "travelcard" ? esc(t("res_tc")) : esc(t("res_ins"))}</div>`).join("") : "";
-
-  let day = "";
-  $("tx").innerHTML = h.txns.map(x => {
-    const head = x.date !== day ? `<div class="day">${esc(fmtDay(day = x.date))}</div>` : "";
-    return head + `<div class="op"><i class="cat" aria-hidden="true">${txIcon(x.mcc)}</i><span>${esc(x.merchant)}<small>${x.city ? esc(x.city) : "Online"}</small></span><b>−${money(x.amount)}</b></div>`;
-  }).join("");
-  renderDebug();
-}
-
-const fmtDay = d => new Date(d + "T00:00:00").toLocaleDateString(st.lang === "kk" ? "kk-KZ" : "ru-RU", { day: "numeric", month: "long" });
-// line icons, one style; categories for money logic live in Go
-const ICO = {
-  plane: "M2 16l20-6-20-6 4 6zM6 10h8", hotel: "M3 20V6h10v14M13 10h8v10M7 10h2M7 14h2M3 20h18",
-  taxi: "M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 17v2M17 17v2", cart: "M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01",
-  cup: "M5 8h11v5a5 5 0 0 1-10 0zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M11 3v2", fuel: "M4 20V5h9v15M3 20h11M13 9l4 3v6a1.5 1.5 0 0 0 3 0V9l-3-3M6 9h5",
-  bulb: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z", box: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10",
-  film: "M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4", card: "M3 6h18v12H3zM3 10h18M7 15h3",
-  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4", bag: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",
-  swap: "M4 8h14l-3-3M20 16H6l3 3", receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
-  pct: "M19 5L5 19M7 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", deposit: "M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18",
-};
-const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
-function txIcon(mcc) {
-  if (mcc === 4511 || mcc >= 3000 && mcc <= 3302) return icon("plane");
-  if (mcc === 7011 || mcc >= 3501 && mcc <= 3999) return icon("hotel");
-  return icon({ 4121: "taxi", 5411: "cart", 5812: "cup", 5814: "cup", 5541: "fuel", 5542: "fuel", 4900: "bulb", 5964: "box", 7832: "film" }[mcc] || "card");
-}
-document.querySelectorAll("[data-ico]").forEach(e => { e.innerHTML = icon(e.dataset.ico); });
-
-function countryName(code) {
-  const c = st.countries.find(c => c.code === code);
-  return c ? c[st.lang] : code || "—";
-}
-
-let toastTimer;
-function toast(msg, undo) {
-  const el = $("toast");
-  el.innerHTML = `<span>${esc(msg)}</span>` + (undo ? `<button type="button">${t("undo")}</button>` : "");
-  el.hidden = false;
-  if (undo) el.querySelector("button").onclick = () => { el.hidden = true; undo(); };
+function toast(message) {
+  $("#toast").textContent = message;
+  $("#toast").hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.hidden = true, 6000);
+  toastTimer = setTimeout(() => ($("#toast").hidden = true), 4500);
 }
-
-async function hide(service, reason) {
-  try {
-    await api("POST", `/api/clients/${st.client.id}/hide/${service}`, reason ? { reason } : undefined);
-    toast(t("hidden_toast"), () => unhide(service));
-  } catch { toast(t("net")); }
-  load();
+function translate() {
+  document.documentElement.lang = lang;
+  document
+    .querySelectorAll("[data-t]")
+    .forEach((el) => (el.textContent = t(el.dataset.t)));
+  document.querySelectorAll("[data-lang]").forEach((el) => {
+    el.classList.toggle("active", el.dataset.lang === lang);
+    el.setAttribute("aria-pressed", String(el.dataset.lang === lang));
+  });
+  $("#close-dialog").setAttribute("aria-label", t("close"));
+  $("#demo-date").textContent = t("demoDate") + demoDate;
+  $("#kk-note").textContent = t("kkNote");
 }
-
-async function unhide(service) {
-  try { await api("POST", `/api/clients/${st.client.id}/unhide/${service}`); } catch { toast(t("net")); }
-  load();
-}
-
-// ---------- sheet ----------
-const sheet = $("sheet");
-sheet.addEventListener("click", e => { if (e.target === sheet || e.target.closest("[data-close]")) sheet.close(); });
-sheet.addEventListener("close", load);
-
-async function openOffer(o) {
-  try {
-    await api("POST", `/api/clients/${st.client.id}/offers/${o.id}/open`);
-  } catch (e) {
-    toast(e.status === 409 ? t("gone") : t("net"));
-    if (e.status === 409) load();
-    return;
+function render() {
+  translate();
+  $("#personas").innerHTML = clients
+    .map(
+      (c, i) =>
+        `<button class="persona ${c.id === client.id ? "active" : ""}" data-client="${esc(c.id)}" aria-pressed="${c.id === client.id}"><span class="persona-icon">${esc(c.name[0])}</span><span><span class="persona-name">${esc(c.name)}</span><small>${t("persona")[i]}</small></span></button>`,
+    )
+    .join("");
+  if (matchMedia("(max-width: 650px)").matches) {
+    const strip = $("#personas"),
+      active = strip.querySelector(".active");
+    strip.scrollLeft +=
+      active.getBoundingClientRect().left -
+      strip.getBoundingClientRect().left -
+      (strip.clientWidth - active.clientWidth) / 2;
   }
-  $("sheetTitle").textContent = o.title;
-  (o.service === "travelcard" ? travelCardView : insuranceView)(o);
-  sheet.showModal();
+  $("#greeting").textContent = t("greeting") + client.name;
+  $("#avatar").textContent = client.name[0];
+  const closed = state.dismissed,
+    saved = state.draft;
+  $("#moment").innerHTML = saved
+    ? `<div class="empty"><h3>${t("savedTitle")}</h3><p>${t("savedText")}</p><button class="secondary" data-action="view">${t("view")} ↗</button></div>`
+    : closed
+      ? `<div class="empty"><h3>${t("hiddenTitle")}</h3><p>${t("hiddenText")}</p></div>`
+      : !offers.length
+        ? `<div class="empty"><h3>${t("noTitle")}</h3><p>${t("noText")}</p></div>`
+        : `<article class="moment"><svg class="flight-art" viewBox="0 0 160 190" fill="none" aria-hidden="true"><path d="M10 180C-20 75 155 170 105 44" stroke="#167d54" stroke-width="2" stroke-dasharray="5 7"/><path d="m85 18 26 10 19-7 4 6-17 12 3 22-7 4-9-20-18 6-4-5 14-12-13-10z" fill="#167d54"/></svg><div class="moment-main"><div class="eyebrow"><span>✦</span> ${t("signal")}</div><h3>${t("momentTitle")}</h3><p>${t("momentText")}</p><div class="moment-actions"><button class="primary" data-action="start">${t("start")} <span>↗</span></button><button class="text-button" data-action="dismiss">${t("later")}</button></div><details class="why"><summary>${t("why")}</summary><p>${t("whyText")}<br>${esc(offers[0].trigger)} · ${esc(offers[0].date)}</p></details></div></article>`;
+  $("#transactions").innerHTML = [...client.txns]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 4)
+    .map(
+      (tx) =>
+        `<div class="transaction"><div class="merchant-icon" aria-hidden="true">${tx.mcc === 4511 ? "↗" : esc(tx.merchant[0])}</div><div class="txn-copy"><strong>${esc(tx.merchant)}</strong><small>${esc(tx.date)}${tx.via_bcc ? " · BCC Travel" : ""}</small></div><span class="amount">−${new Intl.NumberFormat(lang === "kk" ? "kk-KZ" : "ru-RU").format(tx.amount)} ₸</span></div>`,
+    )
+    .join("");
+  const evidence =
+    state.seen || offers.length
+      ? [
+          ["fact", "factText"],
+          ["unknown", "unknownText"],
+          closed || saved
+            ? ["stopped", "stoppedText"]
+            : ["action", "actionText"],
+        ]
+      : [
+          ["noFact", "noFactText"],
+          ["unknown", "unknownText"],
+        ];
+  $("#explanation").innerHTML = evidence
+    .map(
+      (pair, i) =>
+        `<div class="evidence"><span class="evidence-num">0${i + 1}</span><div><strong>${t(pair[0])}</strong><p>${t(pair[1])}</p></div></div>`,
+    )
+    .join("");
+  $("#funnel").innerHTML = [
+    ["shown", state.seen],
+    ["opened", state.opened],
+    ["prepared", !!saved],
+  ]
+    .map(
+      ([key, value]) =>
+        `<div class="funnel-row"><span>${t(key)}</span><b>${value ? "01" : "00"}</b></div>`,
+    )
+    .join("");
+  $("#engine").textContent = t(state.source === "ollama" ? "ai" : "local");
+  $("#workspace").setAttribute("aria-busy", "false");
 }
-
-function insuranceView(o) {
-  const today = st.home.debug.demo_date;
-  const opts = st.countries.map(c => `<option value="${c.code}">${esc(c[st.lang])}</option>`).join("");
-  $("sheetBody").innerHTML = `
-    <p>${t("ins_intro")}</p>
-    <label for="tripText">${t("trip_label")}</label>
-    <textarea id="tripText" maxlength="300" placeholder="${esc(t("ins_ph"))}"></textarea>
-    <button type="button" class="btn light" id="fill">${t("fill")}</button>
-    <div id="src" class="src" hidden></div>
-    <form id="tripForm" novalidate>
-      <label for="country">${t("f_country")}</label>
-      <select id="country" required><option value="">${t("choose")}</option>${opts}</select>
-      <div class="grid">
-        <div><label for="start">${t("f_start")}</label><input type="date" id="start" min="${today}" required></div>
-        <div><label for="end">${t("f_end")}</label><input type="date" id="end" min="${today}" required></div>
-      </div>
-      <label for="trav">${t("f_trav")}</label>
-      <input type="number" id="trav" min="1" max="9" value="1" required>
-      <p class="hint" style="margin-top:10px">${t("ins_note")}</p>
-      <div id="formErr" class="formerr" role="alert"></div>
-      <div class="actions-row">
-        <button type="submit" class="btn">${t("confirm_ins")}</button>
-        <button type="button" class="link" id="hasPolicy">${t("has_policy")}</button>
-      </div>
-    </form>`;
-
-  $("fill").onclick = async () => {
-    const text = $("tripText").value.trim();
-    if (!text) { $("tripText").focus(); return; }
-    const b = $("fill"); b.disabled = true; b.textContent = t("filling");
-    let r;
-    try { r = await api("POST", "/api/parse-trip", { text }); } catch { r = { source: "error" }; }
-    b.disabled = false; b.textContent = t("fill");
-    const src = $("src");
-    src.hidden = false;
-    src.className = "src " + r.source;
-    src.textContent = t("src_" + r.source) + (r.dropped?.length ? " " + t("dropped") + r.dropped.map(f => t({ country: "f_country", start: "f_start", end: "f_end", travellers: "f_trav" }[f])).join(", ") : "");
-    if (r.source === "model") {
-      const tr = r.trip || {};
-      if (tr.country) $("country").value = tr.country;
-      if (tr.start) $("start").value = tr.start;
-      if (tr.end) $("end").value = tr.end;
-      if (tr.travellers) $("trav").value = tr.travellers;
+async function selectClient(id) {
+  $("#toast").hidden = true;
+  const version = ++loadVersion;
+  $("#workspace").setAttribute("aria-busy", "true");
+  const result = await api(`/clients/${id}/offers`);
+  if (version !== loadVersion) return;
+  client = clients.find((c) => c.id === id);
+  state = result.state;
+  offers = result.offers;
+  details = {};
+  context = { family: false, sport: false, insured: false };
+  render();
+}
+function shell(step, title, intro, body) {
+  $("#progress-fill").style.width = `${step * 25}%`;
+  $("#journey-body").innerHTML =
+    `<div class="step-label">${t("step")} ${step} / 4</div><h2 id="dialog-title" tabindex="-1">${title}</h2><p class="intro">${intro}</p>${body}<p class="error" id="form-error" role="alert"></p>`;
+  if (!dialog.open) dialog.showModal();
+  $("#dialog-title").focus();
+}
+function contextStep() {
+  shell(
+    1,
+    t("contextTitle"),
+    t("contextIntro"),
+    `<form id="context-form">${["family", "sport", "insured"].map((key) => `<label class="option"><input type="checkbox" name="${key}" ${context[key] ? "checked" : ""}><span>${t(key)}<small>${t(key + "Hint")}</small></span></label>`).join("")}<div class="dialog-actions"><button class="primary" type="submit">${t("getPlan")} →</button></div></form>`,
+  );
+}
+function planStep() {
+  shell(
+    2,
+    t("planTitle"),
+    t("planIntro"),
+    `<div>${plan.items.map((id, i) => `<label class="check-item"><input type="checkbox" aria-label="${esc(t("items")[id][0])}"><div><strong>${t("items")[id][0]}</strong><p>${t("items")[id][1]}</p></div></label>`).join("")}</div><p class="footnote">${t("checklistHint")}</p>${context.insured ? `<p class="notice">${t("insuredNotice")}</p>` : ""}<div class="dialog-actions"><button class="secondary" data-action="context">${t("back")}</button><button class="primary" data-action="${context.insured ? "close" : "details"}">${t(context.insured ? "done" : "insuranceCTA")} →</button></div>`,
+  );
+}
+function addDays(date, n) {
+  const d = new Date(date + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function addYear(date) {
+  const d = new Date(date + "T00:00:00Z");
+  d.setUTCFullYear(d.getUTCFullYear() + 1);
+  return d.toISOString().slice(0, 10);
+}
+function detailsStep() {
+  shell(
+    3,
+    t("detailsTitle"),
+    t("detailsIntro"),
+    `<form id="details-form"><label class="field">${t("country")}<select name="country" required><option value="">${t("selectCountry")}</option>${Object.entries(
+      t("countries"),
+    )
+      .map(
+        ([value, label]) =>
+          `<option value="${value}" ${details.country === value ? "selected" : ""}>${label}</option>`,
+      )
+      .join(
+        "",
+      )}</select></label><div class="field-row"><label class="field">${t("startDate")}<input type="date" name="start" required min="${demoDate}" max="${addYear(demoDate)}" value="${esc(details.start || addDays(demoDate, 7))}"></label><label class="field">${t("endDate")}<input type="date" name="end" required min="${demoDate}" value="${esc(details.end || addDays(demoDate, 14))}"></label></div><label class="field">${t("travelers")}<select name="travelers">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${Number(details.travelers || (context.family ? 2 : 1)) === n ? "selected" : ""}>${n}</option>`).join("")}</select></label><div class="dialog-actions"><button type="button" class="secondary" data-action="plan">${t("back")}</button><button class="primary" type="submit">${t("next")} →</button></div></form>`,
+  );
+}
+function summary(d) {
+  return `<div class="review-row"><span>${t("country")}</span><strong>${esc(t("countries")[d.country])}</strong></div><div class="review-row"><span>${t("dates")}</span><strong>${esc(d.start)} — ${esc(d.end)}</strong></div><div class="review-row"><span>${t("people")}</span><strong>${esc(d.travelers)}</strong></div>`;
+}
+function reviewStep() {
+  shell(
+    4,
+    t("reviewTitle"),
+    t("reviewIntro"),
+    `${summary(details)}<p class="notice">${t("demoNotice")}</p><form id="review-form"><label class="option"><input type="checkbox" required name="consent"><span>${t("consent")}</span></label><div class="dialog-actions"><button type="button" class="secondary" data-action="details">${t("back")}</button><button class="primary" type="submit">${t("save")}</button></div></form>`,
+  );
+}
+function successStep() {
+  shell(
+    4,
+    t("successTitle"),
+    t("successIntro"),
+    `<div class="success-icon" aria-hidden="true">✓</div>${summary(state.draft)}<p class="notice">${t("demoNotice")}</p><div class="dialog-actions"><button class="secondary" data-action="download">${t("download")} ↓</button><button class="primary" data-action="close">${t("home")}</button></div>`,
+  );
+}
+async function withBusy(fn, button, label) {
+  if (busy) return;
+  busy = true;
+  const previous = button?.textContent;
+  if (button) {
+    button.disabled = true;
+    if (label) button.textContent = label;
+  }
+  $("#close-dialog").disabled = true;
+  try {
+    await fn();
+  } catch (error) {
+    if (dialog.open && $("#form-error"))
+      $("#form-error").textContent = t("error");
+    else toast(t("error"));
+    console.error("Demo request failed:", error.message);
+  } finally {
+    busy = false;
+    $("#close-dialog").disabled = false;
+    if (button?.isConnected) {
+      button.disabled = false;
+      button.textContent = previous;
     }
-    $("country").focus();
-  };
-
-  $("hasPolicy").onclick = () => { sheet.close(); hide("travel_insurance", "has_policy"); };
-
-  $("tripForm").oninput = () => { $("formErr").textContent = ""; };
-  $("tripForm").onsubmit = async e => {
-    e.preventDefault();
-    const trip = { country: $("country").value, start: $("start").value, end: $("end").value, travellers: Number($("trav").value) };
-    const bad = [];
-    if (!trip.country) bad.push(t("f_country"));
-    if (!trip.start || trip.start < today) bad.push(t("f_start"));
-    if (!trip.end || trip.end < trip.start) bad.push(t("f_end"));
-    if (!(trip.travellers >= 1 && trip.travellers <= 9)) bad.push(t("f_trav"));
-    if (bad.length) { $("formErr").textContent = t("err_form") + bad.join(", "); return; }
-    await complete(o, trip, e.submitter);
-  };
+  }
 }
-
-function travelCardView(o) {
-  const e = o.estimate;
-  $("sheetBody").innerHTML = `
-    <p>${t("tc_intro")}</p>
-    <table>
-      <tbody>${e.lines.map(l => `<tr><td>${esc(l.merchant)} · ${esc(t("k_" + l.kind))}<br><span class="hint">${money(l.amount)}</span></td><td>+${money(l.cashback)}</td></tr>`).join("")}</tbody>
-      <tfoot><tr><td>${t("tc_spend")}: ${money(e.spend)}</td><td>${t("tc_total")} ${money(e.total)}</td></tr></tfoot>
-    </table>
-    ${e.capped ? `<p class="hint">${t("tc_capped")}</p>` : ""}
-    <p class="hint">${t("tc_note")}</p>
-    <p><a href="${TC_URL}" target="_blank" rel="noopener">${t("tc_link")} ↗</a></p>
-    <div id="formErr" class="formerr" role="alert"></div>
-    <div class="actions-row" id="tcActions"><button type="button" class="btn" id="tcApply">${t("tc_apply")}</button></div>`;
-  $("tcApply").onclick = () => {
-    $("tcActions").innerHTML = `<p>${t("tc_confirm")}</p>
-      <button type="button" class="btn" id="tcYes">${t("yes")}</button>
-      <button type="button" class="btn light" id="tcBack">${t("back")}</button>`;
-    $("tcYes").focus();
-    $("tcYes").onclick = ev => complete(o, undefined, ev.currentTarget);
-    $("tcBack").onclick = () => travelCardView(o);
-  };
-}
-
-async function complete(o, trip, btn) {
-  btn.disabled = true;
-  let r;
-  try {
-    r = await api("POST", `/api/clients/${st.client.id}/offers/${o.id}/complete`, trip);
-  } catch (e) {
-    btn.disabled = false;
-    $("formErr").textContent = e.status === 400 ? t("err_form") + e.message : e.status === 409 ? t("gone") : t("net");
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button || busy) return;
+  if (button.dataset.lang) {
+    $("#toast").hidden = true;
+    lang = button.dataset.lang;
+    translate();
+    if (client) render();
     return;
   }
-  const d = r.draft;
-  $("sheetBody").innerHTML = `
-    <div class="result" role="status"><b>${t("res_title")}${esc(d.id)}</b>
-      ${d.trip ? `<p>${esc(countryName(d.trip.country))} · ${esc(d.trip.start)} — ${esc(d.trip.end)} · ${d.trip.travellers} 👤</p>` : ""}
-      <p>${o.service === "travelcard" ? t("res_tc") : t("res_ins")}</p>
-      ${r.repeat ? `<p class="hint">${t("repeat")}</p>` : ""}</div>
-    <div class="actions-row"><button type="button" class="btn" data-close>${t("done")}</button></div>`;
-  $("sheetBody").querySelector("[data-close]").focus();
-}
-
-// ---------- recap stories ----------
-// Numbers come from /recap (Go code). Captions are templates, no model involved.
-const CAT_EMOJI = { taxi: "🚕", travel: "✈️", groceries: "🛒", cafe: "☕", fuel: "⛽", utilities: "💡", fun: "🎬", shopping: "📦", other: "💳" };
-const DUR = 5000;
-const story = $("story");
-const rs = { slides: [], i: 0, timer: 0, left: DUR, since: 0, data: null, held: false };
-const fill = (k, n) => t(k).replace("{n}", n);
-const noMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function shareText(r) {
-  const top = r.cats[0];
-  return [t("r_share_head"),
-    top && `${CAT_EMOJI[top.key]} ${t("cat_" + top.key)} — ${top.pct}%`,
-    r.flights && `🛫 ${r.flights} ${t("r4_flights")}`,
-    r.cities.length && `🏙️ ${r.cities.length} ${t("r_cities")}`,
-    "#BCC2026"].filter(Boolean).join("\n");
-}
-
-function buildSlides(r) {
-  const out = [];
-  out.push(`<div class="kicker">${t("r1_k")}</div><div class="big">${r.ops}</div><p>${t("r1_ops")}</p>
-    <div class="mid">${money(r.spend)}</div><p>${t("r1_spend")}</p>`);
-  const top = r.cats[0];
-  if (top) out.push(`<div class="kicker">${t("r2_k")}</div><div class="emoji">${CAT_EMOJI[top.key]}</div>
-    <div class="mid">${esc(t("cat_" + top.key))}</div><p><b>${top.pct}%</b> ${t("r2_of")}</p>
-    <div class="cbars">${r.cats.slice(0, 3).map(c => `<div><span>${CAT_EMOJI[c.key]} ${esc(t("cat_" + c.key))}<b>${c.pct}%</b></span><u><i style="width:${c.pct}%"></i></u></div>`).join("")}</div>`);
-  if (r.fav) out.push(`<div class="kicker">${t("r3_k")}</div><div class="emoji">📍</div><div class="mid">${esc(r.fav)}</div><p>${fill("r3_visits", r.fav_visits)}</p>`);
-  if (r.flights) out.push(`<div class="kicker">${t("r4_k")}</div><div class="big">${r.flights}</div><p>${t("r4_flights")}</p>
-    ${r.cities.length ? `<div class="chips">${r.cities.map(c => `<span>${esc(c)}</span>`).join("")}</div>` : ""}
-    ${r.via_bcc ? `<p>${fill("r4_bcc", r.via_bcc)}</p>` : ""}${r.taxi_rides ? `<p class="note">${fill("r4_taxi", r.taxi_rides)}</p>` : ""}`);
-  if (r.hook) out.push(`<div class="kicker">${t("r5_k")}</div><div class="emoji">💳</div><p>${t(r.hook === "earned" ? "r5_earned" : "r5_missed")}</p>
-    <div class="big">≈ ${money(r.hook_amount)}</div><p class="note">${t("r5_note")}${r.hook === "earned" ? t("r5_note_earned") : ""}</p>`);
-  const o = st.home?.offers[0];
-  out.push(`<div class="kicker">${t("r6_k")}</div>
-    ${o ? `<p>${t("r6_offer")}</p><div class="mid">${esc(o.title)}</div><button type="button" class="btn" id="recapCta">${esc(o.cta)}</button>`
-        : `<div class="emoji">🌿</div><p>${t("r6_none")}</p>`}
-    <div class="share-card" id="shareCard">${esc(shareText(r))}</div>
-    <button type="button" class="btn light" id="recapShare">${t("r_share")}</button>`);
-  return out;
-}
-
-function showSlide(i) {
-  clearTimeout(rs.timer);
-  rs.i = Math.max(0, Math.min(i, rs.slides.length - 1));
-  story.className = "story s" + (rs.i % 6);
-  $("bars").innerHTML = rs.slides.map((_, k) => `<span class="${k < rs.i ? "done" : k === rs.i ? "cur" : ""}"><i></i></span>`).join("");
-  $("slide").innerHTML = rs.slides[rs.i];
-  $("slide").style.animation = "none"; void $("slide").offsetWidth; $("slide").style.animation = "";
-  const cta = $("recapCta");
-  if (cta) cta.onclick = () => { const o = st.home.offers[0]; closeRecap(); openOffer(o); };
-  const sh = $("recapShare");
-  if (sh) sh.onclick = async () => {
-    const text = shareText(rs.data);
-    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast(t("r_copied")); } }
-    catch { /* user cancelled share */ }
-  };
-  rs.left = DUR;
-  if (rs.i === rs.slides.length - 1 || noMotion()) { $("bars").querySelector(".cur").classList.add("done"); return; }
-  run();
-}
-
-function run() { rs.since = Date.now(); rs.timer = setTimeout(() => showSlide(rs.i + 1), rs.left); story.classList.remove("paused"); }
-function pause() {
-  if (story.classList.contains("paused") || rs.i === rs.slides.length - 1) return;
-  clearTimeout(rs.timer); rs.left -= Date.now() - rs.since; story.classList.add("paused");
-}
-function resume() { if (story.classList.contains("paused")) run(); }
-
-async function openRecap() {
-  let r;
-  try { r = await api("GET", `/api/clients/${st.client.id}/recap`); } catch { toast(t("net")); return; }
-  rs.data = r; rs.slides = buildSlides(r);
-  $("storyTitle").textContent = t("r_title");
-  story.hidden = false;
-  $("storyClose").focus();
-  showSlide(0);
-}
-
-function closeRecap() {
-  clearTimeout(rs.timer);
-  story.hidden = true;
-  $("recapBtn").focus();
-}
-
-$("recapBtn").onclick = openRecap;
-$("storyClose").onclick = closeRecap;
-// hold to pause; a long press must not also flip the slide
-let downAt = 0;
-for (const [id, step] of [["storyPrev", -1], ["storyNext", 1]]) {
-  const b = $(id);
-  b.onpointerdown = () => { downAt = Date.now(); pause(); };
-  b.onpointerup = b.onpointerleave = () => resume();
-  b.onclick = () => { if (Date.now() - downAt < 350 || !downAt) showSlide(rs.i + step); downAt = 0; };
-}
-document.addEventListener("keydown", e => {
-  if (story.hidden) return;
-  if (e.key === "Escape") closeRecap();
-  else if (e.key === "ArrowRight") showSlide(rs.i + 1);
-  else if (e.key === "ArrowLeft") showSlide(rs.i - 1);
-  else if (e.key === " " && e.target === document.body) { e.preventDefault(); story.classList.contains("paused") ? resume() : pause(); }
+  if (button.dataset.client) {
+    withBusy(() => selectClient(button.dataset.client), button);
+    return;
+  }
+  const action = button.dataset.action;
+  if (action === "start" || action === "context") contextStep();
+  if (action === "plan") planStep();
+  if (action === "details") detailsStep();
+  if (action === "view") successStep();
+  if (action === "close" || button.id === "close-dialog") dialog.close();
+  if (action === "dismiss")
+    withBusy(async () => {
+      state = await api(`/clients/${client.id}/dismiss`, {});
+      offers = [];
+      render();
+    }, button);
+  if (button.id === "reset")
+    withBusy(async () => {
+      await api(`/clients/${client.id}/reset`, {});
+      await selectClient(client.id);
+      toast(t("resetDone"));
+    }, button);
+  if (action === "download") {
+    const d = state.draft;
+    const text = `BCC Moments · ${t("savedTitle")}\n\n${t("country")} ${t("countries")[d.country]}\n${t("dates")}: ${d.start} — ${d.end}\n${t("people")}: ${d.travelers}\n\n${t("demoNotice")}\n`;
+    const url = URL.createObjectURL(
+      new Blob([text], { type: "text/plain;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "bcc-moments-demo.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 });
-
-// ---------- jury panel ----------
-const SVC = { travel_insurance: "Страховка туриста", travelcard: "#TravelCard", auto_insurance: "Автострахование", entertainment: "Развлечения", mall: "BCC Mall" };
-
-function renderDebug() {
-  const el = $("debug");
-  if (!$("jury").checked) { el.innerHTML = ""; return; }
-  const h = st.home;
-  if (!h) { el.innerHTML = `<p class="note">API недоступен — данных нет.</p>`; return; }
-  const d = h.debug;
-  const ev = d.events || {};
-  el.innerHTML = `
-    <h4>Как решили</h4>
-    <ul>
-      <li>Окно: ${d.window_days} дней до ${esc(d.demo_date)}</li>
-      <li>Модель: ${d.model === "off" ? "не подключена — всё работает на правилах" : esc(d.model)}</li>
-    </ul>
-    <h4>Сигналы (${d.signals?.length || 0})</h4>
-    <ul>${(d.signals || []).map(s => `<li class="ok">${esc(s.merchant)} · ${esc(s.kind)} · ${s.days} дн. назад · ${money(s.amount)}</li>`).join("") || "<li>нет</li>"}</ul>
-    <h4>Показано</h4>
-    <ul>${h.offers.map(o => `<li class="ok">${esc(SVC[o.service] || o.service)}</li>`).join("") || "<li>ничего</li>"}</ul>
-    <h4>Не показано и почему</h4>
-    <ul>${(d.rejected || []).map(r => `<li class="no">${esc(SVC[r.service] || r.service)}: ${esc(r.reason)}${r.hidden ? ` <button type="button" data-unhide="${esc(r.service)}">вернуть</button>` : ""}</li>`).join("") || "<li>—</li>"}</ul>
-    <h4>Исключённые операции</h4>
-    <ul>${(d.excluded || []).map(x => `<li>${esc(x.txn_id)}: ${esc(x.reason)}</li>`).join("") || "<li>нет</li>"}</ul>
-    <h4>События этой демо-сессии</h4>
-    <ul><li>показы ${ev.shown || 0} · открыли ${ev.opened || 0} · заявки ${ev.completed || 0} · скрыли ${ev.hidden || 0} (есть полис ${ev.has_policy || 0}) · вернули ${ev.unhidden || 0} · повторные ${ev.repeat_confirm || 0}</li></ul>
-    <p class="note">Счётчики только этой сессии браузера, не реальная статистика.</p>`;
-  el.querySelectorAll("[data-unhide]").forEach(b => b.onclick = () => unhide(b.dataset.unhide));
-}
-
-function selectClient(c) {
-  st.client = c;
-  st.lang = c.lang;
-  if (!story.hidden) closeRecap();
-  if (matchMedia("(max-width: 760px)").matches) scrollTo(0, 0); // panel is below the phone on mobile
-  document.querySelectorAll("#clients button").forEach(b => b.setAttribute("aria-current", b.dataset.id === c.id));
-  load();
-}
-
-document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { st.lang = b.dataset.lang; if (st.client) load(); });
-$("panelToggle").onclick = () => {
-  const off = document.body.classList.toggle("demo");
-  $("panelToggle").setAttribute("aria-expanded", !off);
-  $("panelToggle").textContent = off ? "Панель жюри ⟩" : "⟨ Скрыть панель";
-};
-$("jury").onchange = () => st.home && renderHome();
-$("reset").onclick = async () => { try { await api("POST", "/api/reset"); } catch { toast(t("net")); } load(); };
-
-(async function init() {
+document.addEventListener("submit", (event) => {
+  const form = event.target;
+  if (!["context-form", "details-form", "review-form"].includes(form.id))
+    return;
+  event.preventDefault();
+  if (busy) return;
+  const data = new FormData(form),
+    button = event.submitter;
+  if (form.id === "context-form")
+    withBusy(
+      async () => {
+        context = Object.fromEntries(
+          ["family", "sport", "insured"].map((k) => [k, data.has(k)]),
+        );
+        plan = await api(`/clients/${client.id}/plan`, context);
+        state.opened = true;
+        state.source = plan.source;
+        render();
+        planStep();
+      },
+      button,
+      t("loading"),
+    );
+  if (form.id === "details-form") {
+    details = {
+      country: data.get("country"),
+      start: data.get("start"),
+      end: data.get("end"),
+      travelers: Number(data.get("travelers")),
+    };
+    if (
+      details.start < demoDate ||
+      details.start > addYear(demoDate) ||
+      details.end < details.start ||
+      details.end > addDays(details.start, 90)
+    ) {
+      $("#form-error").textContent = t("dateError");
+      return;
+    }
+    reviewStep();
+  }
+  if (form.id === "review-form")
+    withBusy(
+      async () => {
+        state = await api(`/clients/${client.id}/prepare`, {
+          ...details,
+          consent: data.has("consent"),
+        });
+        offers = [];
+        render();
+        successStep();
+      },
+      button,
+      t("saving"),
+    );
+});
+dialog.addEventListener("close", () => {
+  const target =
+    $("[data-action='view']") || $("[data-action='start']") || $("#reset");
+  target?.focus({ preventScroll: true });
+});
+dialog.addEventListener("cancel", (event) => {
+  if (busy) event.preventDefault();
+});
+translate();
+(async () => {
   try {
-    const r = await api("GET", "/api/clients");
-    st.clients = r.clients; st.countries = r.countries; st.model = r.model;
-    $("demoDate").textContent = r.demo_date;
-    $("clients").innerHTML = r.clients.map(c =>
-      `<button type="button" data-id="${esc(c.id)}">${esc(c.name)} · ${c.lang === "kk" ? "қазақша" : "русский"}<small>${esc(c.note)}</small></button>`).join("");
-    document.querySelectorAll("#clients button").forEach(b => b.onclick = () => selectClient(st.clients.find(c => c.id === b.dataset.id)));
-    selectClient(st.clients[0]);
-  } catch {
-    $("clients").innerHTML = `<p class="note">Сервер недоступен. Запустите: cd vitrina && go run .</p>`;
+    const data = await api("/clients");
+    clients = data.clients;
+    demoDate = data.date;
+    await selectClient(clients[0].id);
+  } catch (error) {
+    $("#moment").innerHTML =
+      `<p class="error">${t("error")}</p><button class="secondary" id="retry">↻ ${t("reset")}</button>`;
+    $("#retry").addEventListener("click", () => location.reload());
+    $("#workspace").setAttribute("aria-busy", "false");
   }
 })();

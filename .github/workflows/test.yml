@@ -6,13 +6,16 @@ on:
 jobs:
   go:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir: [vitrina, vitrina-v2]
     defaults:
       run:
-        working-directory: vitrina
+        working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: vitrina/go.mod
+          go-version-file: ${{ matrix.dir }}/go.mod
       - run: go vet ./...
       - run: go test ./...
