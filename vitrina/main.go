@@ -1,9 +1,11 @@
 package main
 
 import (
+	"embed"
 	"encoding/json"
 	"errors"
 	"io"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -11,12 +13,26 @@ import (
 )
 
 type app struct {
-	list    []Client
-	byID    map[string]Client
-	store   *Store
-	gen     genFunc // nil = no model
-	model   string
-	webRoot string
+	list   []Client
+	byID   map[string]Client
+	store  *Store
+	gen    genFunc // nil = no model
+	model  string
+	static fs.FS
+}
+
+// Files are baked into the binary so hosts that ship only the binary (Vercel) still serve the UI.
+//
+//go:embed clients.json web
+var bundled embed.FS
+
+// staticFS serves web/ from disk when present (edits show without restart), else the embedded copy.
+func staticFS() fs.FS {
+	if _, err := os.Stat("web/index.html"); err == nil {
+		return os.DirFS("web")
+	}
+	sub, _ := fs.Sub(bundled, "web")
+	return sub
 }
 
 func main() {
@@ -24,7 +40,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	a := &app{list: list, byID: byID, store: NewStore(), model: "off", webRoot: "web"}
+	a := &app{list: list, byID: byID, store: NewStore(), model: "off", static: staticFS()}
 	if m := os.Getenv("OLLAMA_MODEL"); m != "" {
 		url := os.Getenv("OLLAMA_URL")
 		if url == "" {
@@ -32,8 +48,12 @@ func main() {
 		}
 		a.gen, a.model = ollamaGen(url, m), "ollama:"+m
 	}
-	log.Printf("vitrina on :8080, demo date %s, model %s", DemoDate, a.model)
-	log.Fatal(http.ListenAndServe(":8080", a.routes()))
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	log.Printf("vitrina on :%s, demo date %s, model %s", port, DemoDate, a.model)
+	log.Fatal(http.ListenAndServe(":"+port, a.routes()))
 }
 
 func (a *app) routes() http.Handler {
@@ -47,7 +67,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /api/clients/{id}/unhide/{service}", a.unhide)
 	mux.HandleFunc("POST /api/parse-trip", a.parseTrip)
 	mux.HandleFunc("POST /api/reset", a.reset)
-	mux.Handle("GET /", http.FileServer(http.Dir(a.webRoot)))
+	mux.Handle("GET /", http.FileServerFS(a.static))
 	return mux
 }
 

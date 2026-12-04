@@ -15,7 +15,7 @@ func newServer(t *testing.T) *httptest.Server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer((&app{list: list, byID: byID, store: NewStore(), model: "off", webRoot: "web"}).routes())
+	srv := httptest.NewServer((&app{list: list, byID: byID, store: NewStore(), model: "off", static: staticFS()}).routes())
 	t.Cleanup(srv.Close)
 	return srv
 }

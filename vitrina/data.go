@@ -2,7 +2,9 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"time"
 )
@@ -52,6 +54,9 @@ func (c Client) has(product string) bool {
 
 func loadClients(path string) ([]Client, map[string]Client, error) {
 	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		b, err = bundled.ReadFile(path)
+	}
 	if err != nil {
 		return nil, nil, err
 	}
