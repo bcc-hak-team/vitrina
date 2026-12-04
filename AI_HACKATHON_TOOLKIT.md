@@ -40,49 +40,6 @@ Go закрывает почти всё ниже. Исключения, где P
 | **Structured outputs** | Ответ в JSON по схеме, который можно сразу распарсить в struct | Извлечь поля перевода и проверить их в Go | Ollama: поле `format` с JSON Schema; OpenAI-совместимые API: `response_format`. Проверка — `json.Unmarshal` и свои правила | Фраза превращается в заполненную форму платежа. **2–4 ч** | Нужно одно поле, тогда хватит классификации |
 | **Классификация намерений** | Определяет, чего хочет пользователь, и направляет в нужный сценарий | «Где мой кэшбэк?» → `cashback_info`, «заблокируй карту» → `card_block` | Список из 5–15 интентов, few-shot или embeddings + ближайший пример | Чат-бар, который открывает нужный экран SuperApp. **3–4 ч** | Интентов меньше пяти и они различаются по ключевым словам |
 
-Structured output через Ollama с проверкой и одной повторной попыткой:
-
-```go
-type Transfer struct {
-	Recipient string `json:"recipient"`
-	AmountKZT int    `json:"amount_kzt"`
-	Purpose   string `json:"purpose,omitempty"`
-}
-
-var transferSchema = map[string]any{
-	"type": "object",
-	"properties": map[string]any{
-		"recipient":  map[string]any{"type": "string"},
-		"amount_kzt": map[string]any{"type": "integer"},
-		"purpose":    map[string]any{"type": "string"},
-	},
-	"required": []string{"recipient", "amount_kzt"},
-}
-
-func parseTransfer(text string) (Transfer, error) {
-	prompt := `Извлеки перевод из фразы. "5к" = 5000. Фраза: ` + text
-	body, _ := json.Marshal(map[string]any{
-		"model": os.Getenv("OLLAMA_MODEL"), "prompt": prompt,
-		"format": transferSchema, "stream": false,
-	})
-	for range 2 {
-		resp, err := httpClient.Post(ollamaURL+"/api/generate", "application/json", bytes.NewReader(body))
-		if err != nil {
-			return Transfer{}, err
-		}
-		var r struct{ Response string `json:"response"` }
-		err = json.NewDecoder(resp.Body).Decode(&r)
-		resp.Body.Close()
-		var t Transfer
-		if err == nil && json.Unmarshal([]byte(r.Response), &t) == nil &&
-			t.Recipient != "" && t.AmountKZT > 0 {
-			return t, nil
-		}
-	}
-	return Transfer{}, errors.New("не разобрали: показываем пустую форму")
-}
-```
-
 > Платёж не выполняется по ответу модели. Модель только заполняет форму, а клиент подтверждает её сам.
 > Здесь в LLM уходят имя и сумма, поэтому на демо используем только синтетические фразы. Для продакшена нужна локальная модель или маскирование ([см. раздел 7](#7-проверять-качество)).
 
@@ -94,50 +51,9 @@ func parseTransfer(text string) (Transfer, error) {
 |---|---|---|---|---|---|
 | **Полнотекстовый поиск** (BM25) | Находит документы по точным словам: коды, номера, термины | Поиск по тарифам: «комиссия за перевод на Kaspi» | SQLite FTS5 через `modernc.org/sqlite` (pure Go, без cgo) или `bleve`; для 100 документов хватит `strings.Contains` и подсчёта слов | Строка поиска с подсветкой. **1–2 ч** | Это уже и есть простое решение. Начинайте с него |
 | **Embeddings и векторный поиск** | Находит по смыслу, даже без общих слов | «Как вернуть деньги за покупку» находит раздел «Оспаривание транзакции» | Ollama `/api/embed` с `bge-m3` (мультиязычная) или API embeddings; хранение — `[]float32` в памяти и косинус циклом | Сравнение с BM25 на перефразированном вопросе. **2–3 ч** | Документов меньше 50, тогда можно отдать их LLM целиком в контексте |
-| **Гибридный поиск** | BM25 и векторы вместе, объединённые через RRF; ловит и точные термины, и смысл | База знаний поддержки, где встречаются и коды ошибок, и живые формулировки | Два способа выше и 15 строк RRF (ниже) | Таблица «BM25 / вектор / гибрид» на 10 вопросах. **+1–2 ч** к векторному | Вопросы всегда содержат точный термин |
+| **Гибридный поиск** | BM25 и векторы вместе, объединённые через RRF; ловит и точные термины, и смысл | База знаний поддержки, где встречаются и коды ошибок, и живые формулировки | Два способа выше и объединение через RRF (Reciprocal Rank Fusion), ~15 строк кода | Таблица «BM25 / вектор / гибрид» на 10 вопросах. **+1–2 ч** к векторному | Вопросы всегда содержат точный термин |
 | **RAG** | LLM отвечает по найденным фрагментам и ставит ссылку на источник | Ассистент по условиям продуктов BCC на публичных страницах сайта; для Трека 3: Q&A по runbook и README | Чанкинг (500–1000 токенов с перекрытием), поиск, промпт «отвечай только по контексту и укажи [id]» | Ответ со ссылкой и честный ответ «не знаю» на вопрос вне базы. **4–6 ч** | Ответ живёт в таблице (лимиты, тарифы), тогда нужен SQL ([см. ниже](#sql-или-rag)) |
 | **Reranking** | Кросс-энкодер заново сортирует топ-20 и поднимает самые точные фрагменты | Когда правильный чанк есть в топ-20, но не в топ-3 | API reranker или 🐍 `bge-reranker-v2-m3` в сайдкаре | Метрика «правильный чанк в топ-3» до и после. **1–2 ч** | Нужный чанк и так почти всегда в топ-3; часто достаточно попросить LLM выбрать лучшие 3 из 10 |
-
-Embedding через Ollama, косинус и Reciprocal Rank Fusion:
-
-```go
-func embed(text string) ([]float32, error) {
-	body, _ := json.Marshal(map[string]any{"model": "bge-m3", "input": text})
-	resp, err := httpClient.Post(ollamaURL+"/api/embed", "application/json", bytes.NewReader(body))
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	var r struct{ Embeddings [][]float32 `json:"embeddings"` }
-	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil || len(r.Embeddings) == 0 {
-		return nil, fmt.Errorf("embed: %v", err)
-	}
-	return r.Embeddings[0], nil
-}
-
-func cosine(a, b []float32) float64 {
-	var dot, na, nb float64
-	for i := range a {
-		dot += float64(a[i] * b[i])
-		na += float64(a[i] * a[i])
-		nb += float64(b[i] * b[i])
-	}
-	return dot / (math.Sqrt(na)*math.Sqrt(nb) + 1e-9)
-}
-
-// rrf объединяет списки id, отсортированные по релевантности.
-func rrf(rankings ...[]string) []string {
-	score := map[string]float64{}
-	for _, ranking := range rankings {
-		for rank, id := range ranking {
-			score[id] += 1 / float64(60+rank+1)
-		}
-	}
-	ids := slices.Collect(maps.Keys(score))
-	slices.SortFunc(ids, func(a, b string) int { return cmp.Compare(score[b], score[a]) })
-	return ids
-}
-```
 
 **Данные:** брать только публичные страницы bcc.kz, свои тексты или синтетику. Внутренний Confluence в демо не грузим.
 
@@ -150,55 +66,7 @@ func rrf(rankings ...[]string) []string {
 | **Function calling** | Модель выбирает функцию и заполняет аргументы, а вызов делает наш код | «Сколько я потратил на такси в ноябре?» → `get_spending(category="taxi", month="2026-11")` | Описание 3–6 инструментов в JSON Schema (поле `tools` в Ollama `/api/chat`, Claude или OpenAI), мок-handler'ы в Go | Фраза → вызов → ответ, вызов видно в логе на экране. **3–5 ч** | Действие одно, тогда хватит классификации и structured output |
 | **Workflow** (фиксированный пайплайн) | Шаги заданы кодом, LLM работает только внутри отдельных шагов | Квитанция → OCR → извлечь поля → проверить правилами → предзаполнить платёж | Обычные Go-функции, вызываемые по очереди | Пошаговая визуализация пайплайна. **4–6 ч** | Почти всегда начинайте с этого ([см. ниже](#workflow-или-агент)) |
 | **Агент** | LLM сама решает, какие инструменты вызывать и в каком порядке, пока не решит задачу | Для Трека 3: «разберись, почему упал CI» → читает лог, ищет в коде, предлагает фикс | Function calling в цикле с лимитом шагов, логом шагов и подтверждением опасных действий человеком | Живой прогон с трейсом шагов. **1 день**, и нужно заложить время на нестабильность | Порядок шагов известен заранее, тогда нужен workflow |
-| **MCP** (Model Context Protocol) | Стандартный способ отдать инструменты и данные любому агенту: Claude Code, Cursor, Claude Desktop | Для Трека 3: MCP-сервер «стенды и логи команды», которым пользуется AI-ассистент разработчика | Официальный Go SDK `github.com/modelcontextprotocol/go-sdk`, 2–5 инструментов поверх моков | Claude Desktop или Claude Code вызывает наш инструмент вживую. **3–4 ч** | Инструменты нужны только внутри своего приложения, тогда хватит function calling |
-
-Инструменты и разделение по риску:
-
-```go
-var tools = []map[string]any{{
-	"type": "function",
-	"function": map[string]any{
-		"name":        "get_spending",
-		"description": "Сумма трат клиента по категории за месяц",
-		"parameters": map[string]any{
-			"type": "object",
-			"properties": map[string]any{
-				"category": map[string]any{"type": "string", "enum": []string{"taxi", "food", "travel", "other"}},
-				"month":    map[string]any{"type": "string", "description": "YYYY-MM"},
-			},
-			"required": []string{"category", "month"},
-		},
-	},
-}}
-
-type toolFunc func(args json.RawMessage) (any, error)
-
-var safe = map[string]toolFunc{"get_spending": getSpending}           // только чтение: вызываем сразу
-var needsConfirm = map[string]toolFunc{"make_transfer": makeTransfer} // показываем кнопку «Подтвердить»
-```
-
-MCP-сервер на Go (stdio). Сигнатуры сверьте с README SDK, они ещё меняются между версиями:
-
-```go
-type EnvIn struct {
-	Env string `json:"env" jsonschema:"имя стенда: dev, test"`
-}
-type EnvOut struct {
-	Services map[string]string `json:"services"`
-}
-
-func envStatus(ctx context.Context, req *mcp.CallToolRequest, in EnvIn) (*mcp.CallToolResult, EnvOut, error) {
-	return nil, EnvOut{Services: mockEnvs[in.Env]}, nil
-}
-
-func main() {
-	s := mcp.NewServer(&mcp.Implementation{Name: "bcc-dev-tools", Version: "0.1.0"}, nil)
-	mcp.AddTool(s, &mcp.Tool{Name: "env_status", Description: "Статус сервисов на стенде (мок)"}, envStatus)
-	if err := s.Run(context.Background(), &mcp.StdioTransport{}); err != nil {
-		log.Fatal(err)
-	}
-}
-```
+| **MCP** (Model Context Protocol) | Стандартный способ отдать инструменты и данные любому агенту: Claude Code, Cursor, Claude Desktop | Для Трека 3: MCP-сервер «стенды и логи команды», которым пользуется AI-ассистент разработчика | Официальный Go SDK `github.com/modelcontextprotocol/go-sdk` (API сверить с README), 2–5 инструментов поверх моков | Claude Desktop или Claude Code вызывает наш инструмент вживую. **3–4 ч** | Инструменты нужны только внутри своего приложения, тогда хватит function calling |
 
 ---
 
@@ -223,37 +91,9 @@ func main() {
 | Подход | Что даёт | Пример | Для MVP | Демо и время | Проще, если… |
 |---|---|---|---|---|---|
 | **Категоризация** | Расставляет операциям категории | MCC → «Такси»; для непонятных описаний («IP ASKAROV») подключаем LLM | Справочник MCC (публичный) как `map[int]string`, правила как в `rules.go`, LLM как fallback для остатка | Лента операций с категориями и долей «распознано правилами». **2–3 ч** | MCC есть всегда, тогда хватит таблицы соответствия |
-| **Поиск аномалий** | Находит нетипичные операции | «Подписка подорожала в 2 раза», «трата в 5 раз выше обычной в этой категории» | Медиана ± MAD по клиенту и категории (код ниже) | Push «Похоже, двойное списание». **2–4 ч** | Аномалия описывается правилом («та же сумма, тот же мерчант, < 5 мин»), тогда пишите правило |
+| **Поиск аномалий** | Находит нетипичные операции | «Подписка подорожала в 2 раза», «трата в 5 раз выше обычной в этой категории» | Медиана ± MAD по клиенту и категории: ~20 строк на Go, без библиотек | Push «Похоже, двойное списание». **2–4 ч** | Аномалия описывается правилом («та же сумма, тот же мерчант, < 5 мин»), тогда пишите правило |
 | **Рекомендации** | Предлагает релевантный продукт или сервис | Купил авиабилет → BCC Travel страховка (как в `rules.go`) | Правила по триггерам; дальше co-occurrence: «кто купил X, часто покупал Y», считается двумя `map` | Две подсказки с объяснением «почему». **2–6 ч** | Каталог небольшой, тогда правила понятнее жюри и проще в объяснении |
 | **Классический ML** | Прогноз по табличным данным: отток, кассовый разрыв, вероятность отклика | «Через 9 дней денег не хватит на регулярные платежи» | Сначала без ML: скользящее среднее и календарь регулярных платежей в Go. Если нужен настоящий ML — 🐍 scikit-learn или LightGBM в сайдкаре | График прогноза и важность признаков. **4–8 ч**, большая часть уходит на синтетику | Хватает скользящего среднего и календаря регулярных платежей |
-
-Аномалии по трате без ML:
-
-```go
-func median(xs []float64) float64 {
-	s := slices.Clone(xs)
-	slices.Sort(s)
-	n := len(s)
-	if n%2 == 1 {
-		return s[n/2]
-	}
-	return (s[n/2-1] + s[n/2]) / 2
-}
-
-// isAnomaly: amount сильно выше обычного для этой категории у этого клиента.
-func isAnomaly(history []float64, amount, k float64) bool {
-	if len(history) < 3 {
-		return false // мало данных, не шумим
-	}
-	m := median(history)
-	dev := make([]float64, len(history))
-	for i, x := range history {
-		dev[i] = math.Abs(x - m)
-	}
-	mad := max(median(dev), 1)
-	return (amount-m)/mad > k
-}
-```
 
 **Синтетика:** генерируем 3–5 «персон» (студент, семья, путешественник) с заложенными паттернами, иначе находить нечего. Генератор кладём в репо рядом с `clients.json`.
 
@@ -277,44 +117,11 @@ func isAnomaly(history []float64, amount, k float64) bool {
 
 | Подход | Что даёт | Пример | Для MVP | Демо и время | Проще, если… |
 |---|---|---|---|---|---|
-| **Evals** | Измеряет качество на фиксированном наборе, ловит регрессии при смене промпта | 50 фраз → ожидаемый интент или поля; accuracy по языкам | Табличный `go test` + JSONL с ожиданиями (код ниже) | Одна цифра качества на слайде, отдельно ru и kk. **2–3 ч** | — делайте всегда, хотя бы на 20 примерах |
+| **Evals** | Измеряет качество на фиксированном наборе, ловит регрессии при смене промпта | 50 фраз → ожидаемый интент или поля; accuracy по языкам | Табличный `go test` + JSONL с ожиданиями; без `OLLAMA_MODEL` тест пропускать (`t.Skip`), чтобы CI был зелёным без LLM | Одна цифра качества на слайде, отдельно ru и kk. **2–3 ч** | — делайте всегда, хотя бы на 20 примерах |
 | **Проверка ссылок на источники** | Проверяет, что ответ RAG опирается на найденный текст, а не выдуман | Цитата из ответа должна дословно встречаться в чанке `[id]` | Ответ формата `{answer, citations:[{id, quote}]}` и проверка `strings.Contains(chunks[id], quote)` | Подсветка источника и отказ на вопрос вне базы. **1–2 ч** | Без RAG не нужно |
 | **Тесты вызовов функций** | Проверяет, что модель выбирает нужный инструмент с правильными аргументами | «Переведи маме 5000» → `make_transfer(amount=5000)`, а не `get_balance` | Набор пар «фраза → ожидаемый вызов»; в unit-тестах LLM подменяем интерфейсом-заглушкой | Зелёный CI на слайде. **1–2 ч** | — |
 | **Tracing** | Показывает каждый шаг: промпт, вызовы, время, стоимость | Почему агент сделал 7 шагов вместо 2 | `log/slog` с JSON-выводом на каждый шаг; если нужен UI — Langfuse или Arize Phoenix через OpenTelemetry Go | Панель трейса рядом с демо. **1–2 ч** | Для workflow без агента хватит `slog` |
 | **Маскирование PII** | Не отправляет в LLM имена, номера карт и ИИН | Перед запросом заменяем «4400 43** **** 1234» на `<CARD>` | `regexp` для карт, ИИН (12 цифр) и телефонов `+7…` | Показать запрос до и после маскирования. **1–2 ч** | Данные и так синтетические, но показать подход стоит (Трек 3) |
-
-Минимальный eval в `go test`. Пропускается, если модель не задана, чтобы CI оставался зелёным без Ollama:
-
-```go
-func TestIntentEval(t *testing.T) {
-	if os.Getenv("OLLAMA_MODEL") == "" {
-		t.Skip("eval требует LLM: OLLAMA_MODEL=qwen2.5 go test -run Eval -v")
-	}
-	f, err := os.Open("evals/intents.jsonl")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	var total, ok int
-	sc := bufio.NewScanner(f)
-	for sc.Scan() {
-		var c struct{ Text, Expected string }
-		if err := json.Unmarshal(sc.Bytes(), &c); err != nil {
-			t.Fatal(err)
-		}
-		total++
-		if got := classify(c.Text); got == c.Expected {
-			ok++
-		} else {
-			t.Logf("%q: got %s, want %s", c.Text, got, c.Expected)
-		}
-	}
-	t.Logf("accuracy %d/%d", ok, total)
-	if total == 0 || ok*100/total < 85 {
-		t.Fatalf("accuracy ниже 85%%")
-	}
-}
-```
 
 ---
 
