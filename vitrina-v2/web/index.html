@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-витрина — демо</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="phone" aria-label="Экран SuperApp (мокап)">
+  <div class="scroll" id="scroll">
+    <section class="top">
+      <div class="status" aria-hidden="true"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i> <b>5G</b> <u></u></span></div>
+      <header>
+        <div class="me"><span class="avatar" id="avatar" aria-hidden="true">А</span><div class="hi" id="hi">…</div></div>
+        <span class="bell" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><b></b></span>
+      </header>
+      <div class="hero">
+        <small data-t="bal_sub"></small>
+        <div class="bal" id="bal">—</div>
+      </div>
+      <!-- decorative: accounts are not clickable in the demo -->
+      <div class="accounts" aria-hidden="true">
+        <div class="acc"><span class="acc-ico" data-ico="card"></span><span><b data-t="card"></b><small id="card">—</small></span><b id="accCard">—</b></div>
+        <div class="acc"><span class="acc-ico" data-ico="deposit"></span><span><b data-t="acc_dep"></b><small>KZT</small></span><b id="accDep">—</b></div>
+      </div>
+    </section>
+
+    <div class="body">
+      <div class="stories" id="stories">
+        <button type="button" class="story-bubble" id="recapBtn"><span class="ring"><b>2026</b></span><i data-t="recap_bubble"></i></button>
+        <div class="story-bubble seen" aria-hidden="true"><span class="ring"><b data-ico="pct"></b></span><i data-t="st_cashback"></i></div>
+        <div class="story-bubble seen" aria-hidden="true"><span class="ring"><b data-ico="plane"></b></span><i>Travel</i></div>
+        <div class="story-bubble seen" aria-hidden="true"><span class="ring"><b data-ico="deposit"></b></span><i data-t="st_deposit"></i></div>
+      </div>
+
+      <h2><span data-t="for_you"></span> <span class="ai">AI</span></h2>
+      <div id="offers" aria-live="polite"></div>
+      <div id="drafts"></div>
+      <!-- decorative: not buttons in the demo -->
+      <div class="quick" aria-hidden="true">
+        <div><span data-ico="plane"></span><i>Travel</i></div>
+        <div><span data-ico="bag"></span><i>Mall</i></div>
+        <div><span data-ico="shield"></span><i data-t="tag_ins"></i></div>
+        <div><span data-ico="swap"></span><i data-t="tile_transfer"></i></div>
+      </div>
+      <h2 data-t="recent"></h2>
+      <div class="tx" id="tx"></div>
+    </div>
+  </div>
+  <nav class="nav" aria-hidden="true">
+    <div class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg><i data-t="nav_home"></i></div>
+    <div><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18"/></svg><i data-t="nav_pay"></i></div>
+    <div class="qr"><span><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></span></div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i data-t="nav_chat"></i></div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg><i data-t="nav_profile"></i></div>
+  </nav>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <div class="story" id="story" role="dialog" aria-modal="true" aria-labelledby="storyTitle" hidden>
+    <div class="bars" id="bars"></div>
+    <div class="story-head"><span class="avatar sm" aria-hidden="true">bcc</span><b id="storyTitle"></b>
+      <button type="button" class="story-x" id="storyClose" aria-label="Закрыть">✕</button></div>
+    <div class="slide" id="slide" aria-live="polite"></div>
+    <button type="button" class="tap prev" id="storyPrev" aria-label="Назад"></button>
+    <button type="button" class="tap next" id="storyNext" aria-label="Дальше"></button>
+  </div>
+</main>
+
+<aside class="panel" aria-label="Панель жюри">
+  <button type="button" id="panelToggle" class="panel-toggle" aria-expanded="true">⟨ Скрыть панель</button>
+  <h1>AI-витрина</h1>
+  <p>Подсказки по операциям клиента. Данные синтетические, демо-дата <b id="demoDate">—</b>.</p>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Язык">
+      <button type="button" data-lang="ru">RU</button><button type="button" data-lang="kk">KK</button>
+    </div>
+    <label><input type="checkbox" id="jury" checked> Режим жюри</label>
+  </div>
+  <div id="clients"></div>
+  <section id="debug"></section>
+  <button type="button" id="reset" class="ghost">Сбросить демо</button>
+</aside>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h3 id="sheetTitle"></h3><button type="button" class="close" data-close aria-label="Закрыть">✕</button></div>
+  <div id="sheetBody"></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
