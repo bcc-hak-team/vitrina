@@ -2,69 +2,87 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"io"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 )
 
-// Templates are the fallback, so the demo works with no LLM at all.
-var templates = map[string]map[string]string{
-	"ru": {
-		"travel":         "Летите в {city}? Оформите страховку путешественника в 2 клика, а отель — в BCC Travel с кэшбэком.",
-		"entertainment":  "Следующий билет в кино можно купить прямо в bcc.kz — с кэшбэком.",
-		"auto_insurance": "Вы часто за рулём — оформите ОГПО или КАСКО прямо в приложении за пару минут.",
-		"mall":           "Покупаете онлайн? В BCC Mall то же самое — с кэшбэком и рассрочкой.",
-	},
-	"kk": {
-		"travel":         "{city} сапарына дайынсыз ба? Сақтандыруды 2 басумен рәсімдеңіз, ал қонақүйді BCC Travel-да кэшбэкпен брондаңыз.",
-		"entertainment":  "Келесі кино билетін bcc.kz арқылы кэшбэкпен алыңыз.",
-		"auto_insurance": "Көлікті жиі пайдаланасыз — ОГПО немесе КАСКО-ны қосымшада бірнеше минутта рәсімдеңіз.",
-		"mall":           "Онлайн сатып аласыз ба? BCC Mall-да да бар — кэшбэк пен бөліп төлеу.",
-	},
+type Context struct {
+	Family  bool `json:"family"`
+	Sport   bool `json:"sport"`
+	Insured bool `json:"insured"`
+}
+type Plan struct {
+	Context Context  `json:"context"`
+	Items   []string `json:"items"`
+	Source  string   `json:"source"`
 }
 
-func templateText(lang string, o Offer) string {
-	t, ok := templates[lang]
-	if !ok {
-		t = templates["ru"]
+// Explicit user choices avoid interpreting negation or leaking free text to a model.
+func planFor(ctx Context) Plan {
+	items := []string{"documents", "baggage", "insurance"}
+	if ctx.Insured {
+		items[2] = "coverage"
 	}
-	return strings.ReplaceAll(t[o.Service], "{city}", o.City)
+	if ctx.Family {
+		items = append([]string{"children"}, items...)
+	}
+	if ctx.Sport {
+		items = append([]string{"sport"}, items...)
+	}
+	return Plan{Context: ctx, Items: items, Source: "rules"}
 }
 
-var httpClient = &http.Client{Timeout: 15 * time.Second}
-
-// Text rewrites the template with a local Ollama model if OLLAMA_MODEL is set.
-// Only service, city and language leave this function: no name, merchant or amounts.
-func Text(lang string, o Offer) string {
-	base := templateText(lang, o)
-	model := os.Getenv("OLLAMA_MODEL")
+// The model prioritizes a verified checklist. It receives booleans and item IDs,
+// never client history, names, amounts, destination or arbitrary user text.
+// Only a permutation of the complete approved checklist is accepted.
+func makePlan(ctx context.Context, input Context, model, baseURL string) Plan {
+	fallback := planFor(input)
 	if model == "" {
-		return base
+		return fallback
 	}
-	url := os.Getenv("OLLAMA_URL")
-	if url == "" {
-		url = "http://localhost:11434"
-	}
-	langName := map[string]string{"kk": "казахском"}[lang]
-	if langName == "" {
-		langName = "русском"
-	}
-	prompt := "Перепиши это предложение банка клиенту на " + langName +
-		" языке, дружелюбно, максимум 2 предложения, не добавляй цифр и фактов: " + base
-
-	body, _ := json.Marshal(map[string]any{"model": model, "prompt": prompt, "stream": false})
-	resp, err := httpClient.Post(url+"/api/generate", "application/json", bytes.NewReader(body))
+	signals, _ := json.Marshal(fallback)
+	body, _ := json.Marshal(map[string]any{
+		"model": model, "stream": false, "format": "json",
+		"prompt":  "Prioritize this travel preparation checklist for the context. Return only JSON {\"items\":[...]}. Include EVERY supplied item ID exactly once, no other IDs. Prioritize special needs, then insurance or coverage, then general preparation. Input: " + string(signals),
+		"options": map[string]any{"temperature": 0},
+	})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(baseURL, "/")+"/api/generate", bytes.NewReader(body))
 	if err != nil {
-		return base
+		return fallback
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := (&http.Client{Timeout: 4 * time.Second}).Do(req)
+	if err != nil {
+		return fallback
 	}
 	defer resp.Body.Close()
-	var r struct {
+	var envelope struct {
 		Response string `json:"response"`
 	}
-	if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&r) != nil || strings.TrimSpace(r.Response) == "" {
-		return base
+	if resp.StatusCode != 200 || json.NewDecoder(io.LimitReader(resp.Body, 16384)).Decode(&envelope) != nil {
+		return fallback
 	}
-	return strings.TrimSpace(r.Response)
+	var result struct {
+		Items []string `json:"items"`
+	}
+	if json.Unmarshal([]byte(envelope.Response), &result) != nil || len(result.Items) != len(fallback.Items) {
+		return fallback
+	}
+	allowed := map[string]bool{}
+	for _, id := range fallback.Items {
+		allowed[id] = true
+	}
+	for _, id := range result.Items {
+		if !allowed[id] {
+			return fallback
+		}
+		delete(allowed, id)
+	}
+	fallback.Items = result.Items
+	fallback.Source = "ollama"
+	return fallback
 }
